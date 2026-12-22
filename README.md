@@ -71,17 +71,23 @@ lists every requirement the tests trace to. Each release carries it as its own P
 
 [aqef-reference-engine](https://github.com/igorakymenko-create/aqef-reference-engine)
 (Apache 2.0) is a minimal engine built to show that this specification can be
-implemented as written. An agent that never saw the Conformance Test Specification
-wrote it from the specification text alone, one slice at a time. The tests were run
-against every slice; each failure was traced to the engine, the tests, or the
-specification, and the specification's share was fixed in releases 0.41.2 to 0.41.5.
+implemented as written. AI coding agents that never saw the Conformance Test Specification
+wrote it from the specification text, one slice at a time: OpenAI Codex most of it, Google
+Gemini its first part and its latest documentation. The tests were run against it as it
+grew; each failure was traced to the engine, the tests, or the specification, and the
+specification's share was fixed in releases 0.41.2 to 0.41.5 and in 1.0-CR2.
 
 Its [Conformance Statement](https://github.com/igorakymenko-create/aqef-reference-engine/blob/main/docs/CONFORMANCE-STATEMENT.md)
-claims Conformance to Version 1.0-CR1 for the core, `human_review`, `multi_judge`, and
-`seeded_controls`. Conformance Tests 1.0-CR1 against it: 189 passed, none failed, none
-left unrun, and 36 not applicable to the capabilities it claims or the features it
-offers. The Inspection and Declaration tests were decided by a named external reviewer,
-under CTS 1.8.
+claims Conformance to Version 1.0-CR2 for the core, `human_review`, `multi_judge`,
+`seeded_controls`, and ten capabilities at risk, listed below. Conformance Tests 1.0-CR2
+against it: 234 cases passed, none failed, none left unrun, and 9 not applicable to the
+capabilities it claims or the features it offers. The project's owner ran the tests; this is
+not a third-party certification. The Inspection and Declaration tests were decided under CTS
+1.8 by two AI reviewers, OpenAI GPT-6 and Google Gemini. Three of those tests failed at first
+on the engine's documentation, which was then corrected; one of the three tests was also
+revised. The
+[attestation](https://github.com/igorakymenko-create/aqef-cts-harness/blob/main/reviews/ATTESTATION-CR2.md)
+says what changed, and how far the reviewers are independent.
 
 The tests were run with [aqef-cts-harness](https://github.com/igorakymenko-create/aqef-cts-harness)
 (Apache 2.0). It drives the Conformance Test Specification against any engine through
@@ -108,10 +114,9 @@ claims `reference_ui`, one of the capabilities at risk. All four of its tests pa
 The review records, their evidence, and the owner's attestation are in the UI's
 `conformance/` folder.
 
-The engine itself has since gained ten more capabilities at risk. Each was built from the
-specification text by an agent that never saw the tests. Each passes all its tests
-against Conformance Tests 1.0-CR1.2 to 1.0-CR1.4 in the
-[harness](https://github.com/igorakymenko-create/aqef-cts-harness):
+The engine also claims ten capabilities at risk. Each was built from the specification text
+by an agent that never saw the tests. Each passes all its tests against Conformance Tests
+1.0-CR2 in the [harness](https://github.com/igorakymenko-create/aqef-cts-harness):
 - `cli` and `sdk:python`: its CLI and Python SDK;
 - `dataset:generated` and `dataset:production_replay`;
 - `action_boundary`: subjects that act through tools, behind a boundary;
@@ -120,8 +125,7 @@ against Conformance Tests 1.0-CR1.2 to 1.0-CR1.4 in the
 - `plugins:validator`, `plugins:judge`, `plugins:dataset` and `plugins:report`: plugins as
   external services that the engine calls.
 
-Where a test needed a reviewer, an independent AI reviewer decided it. One test was
-clarified in the CTS after its first review found two readings.
+Where a test needed a reviewer, an AI reviewer decided it, as above.
 
 ## Companion material
 
