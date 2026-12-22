@@ -187,8 +187,8 @@ it — see [Scope](front-matter/06-scope.md) and
 
 ## Status
 
-Candidate Recommendation 1. The content is believed complete, and implementers are
-invited to build against it and report issues. The public review closes on 2026-12-19.
+Candidate Recommendation 2. The content is believed complete, and implementers are
+invited to build against it and report issues. The public review closes on 2027-02-16.
 Some capabilities are marked at risk, and two are reserved for a later version;
 see [Document Status](front-matter/00-document-status.md). Of the features at risk,
 every one now has an implementation that passes all its tests (see Reference
