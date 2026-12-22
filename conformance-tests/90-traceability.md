@@ -1,14 +1,16 @@
 # 90. Traceability
 
-This section maps every requirement in the MUST inventory of AQEF 1.0-CR1
+This section maps every requirement in the MUST inventory of AQEF 1.0-CR2
 to the tests that check it, or says why no test does. The inventory is
 `_inventory/must-inventory.md` (391 rows, extracted from Working Draft 0.36) together
 with `_inventory/must-inventory-v037-additions.md` (28 rows added by 0.37),
 `_inventory/must-inventory-v038-additions.md` (12 rows added by 0.38),
 `_inventory/must-inventory-v041-additions.md` (10 rows added by 0.40 to 0.41.1),
 `_inventory/must-inventory-v0414-additions.md` (10 rows added by 0.41.2 to 0.41.4),
-`_inventory/must-inventory-v0415-additions.md` (2 rows added by 0.41.5), and
-`_inventory/must-inventory-v10cr1-additions.md` (3 rows added by 1.0-CR1), 456 rows in
+`_inventory/must-inventory-v0415-additions.md` (2 rows added by 0.41.5),
+`_inventory/must-inventory-v10cr1-additions.md` (3 rows added by 1.0-CR1),
+`_inventory/must-inventory-v10cr13-additions.md` (2 rows added by 1.0-CR1.3), and
+`_inventory/must-inventory-v10cr2-additions.md` (17 rows added by 1.0-CR2), 475 rows in
 all, identified `R-nnnn`. It lists every sentence containing MUST or MUST
 NOT, and every field Appendix A or C marks as required, so a few rows are definitions or
 restatements rather than requirements of their own. Twenty-four rows whose text 0.37 to
@@ -29,13 +31,13 @@ restatements rather than requirements of their own. Twenty-four rows whose text 
 
 | Status | Rows |
 |---|---|
-| Tested | 383 |
+| Tested | 400 |
 | Restates | 46 |
 | Field | 0 |
 | Scoped | 0 |
 | Not testable | 29 |
 | Not yet covered | 0 |
-| **Total** | **458** |
+| **Total** | **475** |
 
 ## 90.3 Requirement → test
 
@@ -85,7 +87,7 @@ restatements rather than requirements of their own. Twenty-four rows whose text 
 | R-0042 | Vol I, Quality Gates | Tested | CT-REL-001, CT-REL-002 |
 | R-0043 | Vol I, Quality Gates | Tested | CT-REL-002, CT-REL-006 |
 | R-0044 | Vol I, Quality Gates | Tested | CT-REL-007 |
-| R-0045 | Vol I, Quality Gates | Tested | CT-DEC-006, CT-DEC-007, CT-DEC-011 |
+| R-0045 | Vol I, Quality Gates | Tested | CT-DEC-006, CT-DEC-007, CT-DEC-011; text revised in 1.0-CR2 |
 | R-0046 | Vol I, Quality Gates | Tested | CT-REL-010 |
 | R-0047 | Vol I, AI Agent | Tested | CT-TTP-002 |
 | R-0048 | Vol II, Entities | Tested | CT-EXE-001 |
@@ -117,7 +119,7 @@ restatements rather than requirements of their own. Twenty-four rows whose text 
 | R-0074 | Vol VI, Single Judge | Tested | CT-ASM-019; text revised in v0.37 or later |
 | R-0075 | Vol VI, Multi Judge | Tested | CT-MJG-001 |
 | R-0076 | Vol VI, Consensus | Tested | CT-ASM-013, CT-MJG-005, CT-MJG-006 |
-| R-0077 | Vol VI, Confidence | Tested | CT-MJG-007 |
+| R-0077 | Vol VI, Confidence | Tested | CT-MJG-007; text revised in 1.0-CR2 |
 | R-0078 | Vol VI, Human Review | Tested | CT-HRV-003, CT-HRV-005; text revised in v0.37 or later |
 | R-0079 | Vol VI, Human Review | Tested | CT-ASM-008, CT-ASM-015, CT-DEC-013 |
 | R-0080 | Vol VII | Not testable | definition of Quality Contract |
@@ -227,7 +229,7 @@ restatements rather than requirements of their own. Twenty-four rows whose text 
 | R-0184 | App A, A.5 — Quality Contract | Tested | CT-HRV-002 |
 | R-0185 | App A, A.6 — JudgeConfig | Tested | CT-CFG-025.12 |
 | R-0186 | App A, A.6 — JudgeConfig | Tested | CT-CFG-006 |
-| R-0187 | App A, A.6 — JudgeConfig | Tested | CT-CFG-025.13 |
+| R-0187 | App A, A.6 — JudgeConfig | Tested | CT-CFG-025.13, CT-CFG-030; text revised in 1.0-CR2 |
 | R-0188 | App A, A.7 — MultiJudgeConfig | Tested | CT-MJG-001 |
 | R-0189 | App A, A.7 — MultiJudgeConfig | Tested | CT-MJG-001 |
 | R-0190 | App A, A.7 — MultiJudgeConfig | Tested | CT-MJG-002 |
@@ -384,7 +386,7 @@ restatements rather than requirements of their own. Twenty-four rows whose text 
 | R-0341 | App C, C.7 — Result Response Shape | Tested | CT-ASM-006 |
 | R-0342 | App C, C.7 — Result Response Shape | Tested | CT-ASM-013 |
 | R-0343 | App C, C.7 — Result Response Shape | Tested | CT-ASM-008, CT-DEC-007 |
-| R-0344 | App C, C.7 — Result Response Shape | Tested | CT-DEC-006, CT-DEC-007, CT-DEC-009 |
+| R-0344 | App C, C.7 — Result Response Shape | Tested | CT-DEC-006, CT-DEC-007, CT-DEC-009; text revised in 1.0-CR2 |
 | R-0345 | App C, C.8 — Deletion and Referential Integrity | Tested | CT-PLG-004 |
 | R-0346 | App C, C.8 — Deletion and Referential Integrity | Tested | CT-REL-022 |
 | R-0347 | App C, C.8 — Deletion and Referential Integrity | Tested | CT-REL-022 |
@@ -499,6 +501,23 @@ restatements rather than requirements of their own. Twenty-four rows whose text 
 | R-0456 | Vol IV, Generated Datasets | Tested | CT-DSR-005; added in 1.0-CR1 |
 | R-0457 | App B, B.3 — Cross-Type Validation Rules | Tested | CT-DSR-006; added in 1.0-CR1.3 |
 | R-0458 | App C, C.3 — Operations by Resource | Tested | CT-REL-024; added in 1.0-CR1.3 |
+| R-0459 | Vol I, Aggregation Model | Tested | CT-DEC-025, CT-DEC-026; added in 1.0-CR2 |
+| R-0460 | Vol I, Aggregation Model | Tested | CT-DEC-025; added in 1.0-CR2 |
+| R-0461 | Vol I, Aggregation Model | Tested | CT-DEC-019; added in 1.0-CR2 |
+| R-0462 | Vol I, Aggregation Model | Tested | CT-DEC-029; added in 1.0-CR2 |
+| R-0463 | Vol I, Quality Gates | Tested | CT-DEC-027, CT-ASM-023; added in 1.0-CR2 |
+| R-0464 | Vol III, Retry | Tested | CT-ASM-022, CT-MJG-012; added in 1.0-CR2 |
+| R-0465 | Vol V, Validator Pipeline | Tested | CT-ASM-021, CT-MJG-012; added in 1.0-CR2 |
+| R-0466 | Vol V, Validator Pipeline | Tested | CT-ASM-023; added in 1.0-CR2 |
+| R-0467 | Vol VI, Voting | Tested | CT-MJG-011; added in 1.0-CR2 |
+| R-0468 | Vol VI, Confidence | Tested | CT-MJG-010; added in 1.0-CR2 |
+| R-0469 | Vol VIII, Seeded Controls | Tested | CT-SCT-016; added in 1.0-CR2 |
+| R-0470 | Vol X, Baselines | Tested | CT-TTP-001, CT-DEC-028; added in 1.0-CR2 |
+| R-0471 | App B, B.3 — Cross-Type Validation Rules | Tested | CT-ASM-021, CT-ASM-022, CT-ASM-023, CT-MJG-012; added in 1.0-CR2 |
+| R-0472 | App C, C.7 — Result Response Shape | Tested | CT-ASM-021, CT-ASM-022, CT-ASM-023; added in 1.0-CR2 |
+| R-0473 | Vol I, Quality Gates | Tested | CT-DEC-027, CT-DEC-030, CT-DEC-031; added in 1.0-CR2 |
+| R-0474 | Vol V, Validator Pipeline | Tested | CT-ASM-024; added in 1.0-CR2 |
+| R-0475 | Vol III, Retry | Tested | CT-ABD-009; added in 1.0-CR2 |
 
 ## 90.4 Not yet covered
 
@@ -541,6 +560,7 @@ run; the test report lists it (1.7).
 | CT-CFG-027 | R-0285 |
 | CT-CFG-028 | R-0211, R-0443, R-0455 |
 | CT-CFG-029 | R-0453 |
+| CT-CFG-030 | R-0187 |
 | CT-EXE-001 | R-0048 |
 | CT-EXE-002 | R-0057, R-0162 |
 | CT-EXE-003 | R-0055 |
@@ -573,6 +593,10 @@ run; the test report lists it (1.7).
 | CT-ASM-018 | R-0071 |
 | CT-ASM-019 | R-0074, R-0425 |
 | CT-ASM-020 | R-0442 |
+| CT-ASM-021 | R-0465, R-0471, R-0472 |
+| CT-ASM-022 | R-0464, R-0471, R-0472 |
+| CT-ASM-023 | R-0463, R-0466, R-0471, R-0472 |
+| CT-ASM-024 | R-0474 |
 | CT-DEC-001 | R-0243, R-0244, R-0245, R-0246, R-0247, R-0248, R-0249, R-0324, R-0396 |
 | CT-DEC-002 | R-0036, R-0037, R-0293, R-0324 |
 | CT-DEC-003 | R-0325 |
@@ -591,12 +615,19 @@ run; the test report lists it (1.7).
 | CT-DEC-016 | R-0088 |
 | CT-DEC-017 | R-0040, R-0246, R-0320 |
 | CT-DEC-018 | R-0299, R-0413, R-0415 |
-| CT-DEC-019 | R-0035 |
+| CT-DEC-019 | R-0035, R-0461 |
 | CT-DEC-020 | R-0034 |
 | CT-DEC-021 | R-0038 |
 | CT-DEC-022 | R-0411, R-0419 |
 | CT-DEC-023 | R-0411, R-0419 |
 | CT-DEC-024 | R-0293, R-0447 |
+| CT-DEC-025 | R-0459, R-0460 |
+| CT-DEC-026 | R-0459 |
+| CT-DEC-027 | R-0463, R-0473 |
+| CT-DEC-028 | R-0470 |
+| CT-DEC-029 | R-0462 |
+| CT-DEC-030 | R-0473 |
+| CT-DEC-031 | R-0473 |
 | CT-REL-001 | R-0039, R-0042, R-0311, R-0230, R-0231, R-0232, R-0233, R-0234, R-0235, R-0236, R-0237, R-0238, R-0239, R-0240, R-0241, R-0394 |
 | CT-REL-002 | R-0042, R-0043, R-0220 |
 | CT-REL-003 | R-0039, R-0098, R-0220 |
@@ -661,6 +692,9 @@ run; the test report lists it (1.7).
 | CT-MJG-007 | R-0077 |
 | CT-MJG-008 | R-0291, R-0292 |
 | CT-MJG-009 | R-0292 |
+| CT-MJG-010 | R-0468 |
+| CT-MJG-011 | R-0467 |
+| CT-MJG-012 | R-0464, R-0465, R-0471 |
 | CT-SCT-001 | R-0089, R-0164, R-0166, R-0167 |
 | CT-SCT-002 | R-0168, R-0169, R-0170, R-0264, R-0265 |
 | CT-SCT-003 | R-0090, R-0289 |
@@ -676,6 +710,7 @@ run; the test report lists it (1.7).
 | CT-SCT-013 | R-0289, R-0423 |
 | CT-SCT-014 | R-0299, R-0415, R-0424 |
 | CT-SCT-015 | R-0040, R-0320 |
+| CT-SCT-016 | R-0469 |
 | CT-ABD-001 | R-0050, R-0141, R-0295 |
 | CT-ABD-002 | R-0143, R-0144, R-0145, R-0146, R-0148, R-0149, R-0150 |
 | CT-ABD-003 | R-0051, R-0060, R-0296 |
@@ -684,6 +719,7 @@ run; the test report lists it (1.7).
 | CT-ABD-006 | R-0147, R-0297 |
 | CT-ABD-007 | R-0051, R-0052 |
 | CT-ABD-008 | R-0454 |
+| CT-ABD-009 | R-0475 |
 | CT-DSR-001 | R-0200, R-0204, R-0205 |
 | CT-DSR-002 | R-0201, R-0206, R-0207, R-0208, R-0209, R-0210 |
 | CT-DSR-003 | R-0063, R-0282 |
@@ -704,5 +740,5 @@ run; the test report lists it (1.7).
 | CT-RUI-002 | R-0117, R-0118 |
 | CT-RUI-003 | R-0119 |
 | CT-RUI-004 | R-0120 |
-| CT-TTP-001 | R-0095, R-0379 |
+| CT-TTP-001 | R-0095, R-0379, R-0470 |
 | CT-TTP-002 | R-0047 |

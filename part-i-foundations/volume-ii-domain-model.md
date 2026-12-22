@@ -131,8 +131,8 @@ Contract clause; MAY resolve one earlier Result for the same Execution and claus
 (Volume I, Chapter 6 — Result Resolution); many Results aggregate into a Metric; a Result MAY be designated a Baseline. See Appendix C §C.7 for
 the concrete shape.
 
-**Baseline** — see Glossary. *Relationships:* a designated Execution/Result pair for a
-given Scenario; referenced by later Executions of that Scenario for Semantic Regression
+**Baseline** — see Glossary. *Relationships:* a designated Execution, with its effective
+Results, or one designated Result of it, for a given Scenario; referenced by later Executions of that Scenario for Semantic Regression
 comparison.
 
 **Snapshot**

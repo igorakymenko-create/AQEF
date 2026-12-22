@@ -671,6 +671,25 @@ aggregate reads is a matter of configuration, not of an implementation's own map
 that Gate's own configuration, not a fixed formula this chapter imposes uniformly on
 every Suite or Project.
 
+The aggregate of one dimension, however, is defined, so that two implementations reading
+the same Results reach the same number. For `functional`, `semantic`, `operational`, and
+`safety`, the aggregate MUST be the **weighted pass rate** of the effective Results in
+scope that are `actionable`: the sum of the weights of those that passed, divided by the
+sum of the weights of all of them. A Result's weight is the `weight` of the Contract that
+contributes its clause (Appendix A §A.5), 1 where none is given. Confidence has already
+decided whether a Result is `actionable`; it MUST NOT discount the Result a second time.
+A Gate's `threshold` on such an aggregate is the lowest rate that passes.
+
+For `safety`, the two enforcement modes stay separate. The rate is computed over the
+Results of Judges and Human Reviewers; where the scope has none at all, `actionable` or not,
+over those of Validators.
+Whatever the rate, a failed Validator Result for a Safety clause MUST fail the Gate, with
+`safety_veto` among its recorded reasons (Appendix A §A.12).
+
+An implementation MUST document how it computes every other aggregate it offers: an
+implementation-defined one, each named sub-threshold of a ThresholdMap, and any combination
+across dimensions.
+
 ### Aggregate Basis
 
 An aggregate is a number computed from Results, and the same number can rest on very
@@ -794,12 +813,34 @@ authorize any other, including a later evaluation of the same Gate for a differe
 batch. A Gate reading an aggregate that includes any effective Result (Result
 Resolution, above) whose effective state is not `actionable` (Appendix C §C.7) — a Result still
 `awaiting_review`, one whose Oracle was `oracle_unavailable`, one `inconclusive` and not
-yet resolved, or one invalidated or `not_assessed` after a missed Seeded Control (Volume
-VIII) — MUST treat that Result as blocking, and MUST record why (Appendix A §A.12); an unresolved or unreachable Oracle is not evidence of quality,
-regardless of how favorably every other Result in the aggregate reads. The same Gate is
+yet resolved, one invalidated or `not_assessed` after a missed Seeded Control (Volume
+VIII), or one `not_assessed` because its Execution ended without a Conversation (Volume
+III) — MUST treat that Result as blocking, and MUST record why (Appendix A §A.12); an unresolved or unreachable Oracle is not evidence of quality,
+regardless of how favorably every other Result in the aggregate reads. Two kinds of
+`not_assessed` Result are not evidence either way, and each MUST be counted in the Aggregate
+Basis as not `actionable`:
+
+- A Constraint that found nothing to check (`nothing_to_check`, Volume V) does not block by
+  itself.
+- An Expectation skipped by a short-circuit (`short_circuited`, Volume V) does not block by
+  itself where its cause has been answered for: at least one of the Validator Results that
+  stopped the Execution is read by a blocking Gate applicable to the same scope, whether
+  this Gate or another. It MUST
+  block otherwise, for example where the only cause was a latency check that no Gate, or
+  only an advisory one, reads: the clause went unchecked and nothing answers for it. A
+  skipped Expectation that counts toward `safety` MUST block in every case, because a
+  tolerance a Project sets for another dimension is not a tolerance for unchecked Safety.
+
+A Gate left with no `actionable` Result still
+does not pass (above). The same Gate is
 what a Report surfaces for human visibility (Volume XI) and what a CI/CD pipeline
 queries to decide whether a deployment may proceed (Volume XIII) — one mechanism, viewed
 from two places, not two different things wearing the same name.
+
+A Gate states whether the evidence supports a release. Where no release rests on a run,
+such as a scheduled check or a demonstration, a Gate that does not pass holds nothing back;
+it records that the evidence was not obtained. The reason a run was started never makes a
+Gate pass.
 
 A Release Decision is valid only for the configuration its Gates were evaluated under.
 When Gates are evaluated for a Release Decision, the configuration in the decision's
@@ -947,6 +988,10 @@ assessing their combined output, are drawn from the same underlying model family
 correlated blind spot can now occur at two levels simultaneously — between agents, and
 between the agents and their own Oracle — which is exactly the failure mode Independent
 Oracles exists to rule out.
+
+A check inside the system under test, such as a critic agent, a guardrail, or a step in
+which an agent reviews its own work, is part of the subject, not an Oracle. Its verdicts are
+behavior to be assessed, never Results.
 
 ### Human-in-the-loop
 

@@ -762,19 +762,19 @@ among its tests has not been shown to be met.
 
 | Core part | Tests |
 |---|---|
-| Layer: Definition | CT-CFG-001…029, CT-API-003 |
+| Layer: Definition | CT-CFG-001…030, CT-API-003 |
 | Layer: Execution | CT-EXE-001…007, CT-EXE-009…011 |
 | Layer: Evidence | CT-EXE-003, CT-EXE-008, CT-EXE-012 |
-| Layer: Assessment | CT-ASM-001…012, CT-ASM-014…020 |
-| Layer: Decision | CT-DEC-001…009, CT-DEC-013, CT-DEC-014, CT-DEC-019…024, CT-TTP-001, CT-REL-001…023, CT-REL-029…036, CT-REL-038, CT-REL-039 |
+| Layer: Assessment | CT-ASM-001…012, CT-ASM-014…024 |
+| Layer: Decision | CT-DEC-001…009, CT-DEC-013, CT-DEC-014, CT-DEC-019…031, CT-TTP-001, CT-REL-001…023, CT-REL-029…036, CT-REL-038, CT-REL-039 |
 | Conformance Statement | CT-REL-027 |
 | Principle: Contracts over Assertions | CT-CFG-002, CT-CFG-003, CT-CFG-004, CT-CFG-007, CT-CFG-012, CT-CFG-013, CT-CFG-015, CT-CFG-019, CT-ASM-011, CT-ASM-019, CT-REL-036 |
-| Principle: Validation before Evaluation | CT-ASM-001, CT-ASM-002, CT-ASM-014, CT-ASM-017 |
+| Principle: Validation before Evaluation | CT-ASM-001, CT-ASM-002, CT-ASM-014, CT-ASM-017, CT-ASM-021, CT-ASM-024 |
 | Principle: Independent Oracles | CT-CFG-006, CT-ASM-012 |
 | Principle: Deterministic Infrastructure | CT-EXE-002, CT-EXE-006, CT-EXE-007, CT-ASM-009, CT-ASM-010, CT-ASM-016, CT-ASM-018, CT-EXE-010…012, CT-DEC-022, CT-DEC-023, CT-REL-010…014, CT-REL-034 |
 | Principle: Probabilistic Subject | CT-EXE-003, CT-EXE-004, CT-EXE-005, CT-ASM-008, CT-ASM-015, CT-DEC-013 |
 | Principle: Everything is a Test | None in this version |
-| Principle: Everything has Confidence | CT-ASM-003…007, CT-DEC-002…008, CT-DEC-021 |
+| Principle: Everything has Confidence | CT-ASM-003…007, CT-DEC-002…008, CT-DEC-021, CT-DEC-025, CT-DEC-027, CT-DEC-030, CT-DEC-031 |
 | The whole loop | CT-REL-026 |
 
 "Everything is a Test" has no test yet. Its clearest observable forms, assessing a

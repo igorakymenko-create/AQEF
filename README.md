@@ -4,11 +4,11 @@
 
 **An open specification for AI Quality Engineering as an engineering discipline.**
 
-Version 1.0-CR1.10 · 2026-11 · Candidate Recommendation, open for review until 2026-12-19 · by Igor Akymenko
+Version 1.0-CR2 · 2026-12 · Candidate Recommendation, open for review until 2027-02-16 · by Igor Akymenko
 
 📖 **[Read the specification](index.md)** · 📄 **[Download PDF](https://github.com/igorakymenko-create/AQEF/releases/latest)** · 💬 **[Open an issue](https://github.com/igorakymenko-create/AQEF/issues)**
 
-> **Public review of 1.0-CR1 is open until 2026-12-19.** Report what you could not build
+> **Public review of 1.0-CR2 is open until 2027-02-16.** Report what you could not build
 > from the text, or would build differently:
 > [open an issue](https://github.com/igorakymenko-create/AQEF/issues). Every issue gets a
 > recorded answer.
@@ -219,7 +219,7 @@ contributions welcome once the structure has stabilised.
 
 If you reference or build on AQEF, please credit:
 
-> Igor Akymenko, *AQEF — AI Quality Engineering Framework*, Candidate Recommendation 1.0-CR1.10,
+> Igor Akymenko, *AQEF — AI Quality Engineering Framework*, Candidate Recommendation 1.0-CR2,
 > https://github.com/igorakymenko-create/AQEF
 
 ## License

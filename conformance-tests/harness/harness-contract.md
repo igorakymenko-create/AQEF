@@ -322,11 +322,11 @@ The harness implements every behavior the CTS defines, exactly as defined there:
 
 | Source | Behaviors |
 |---|---|
-| CTS 2.2 | `SR-OK`, `SR-EMPTY`, `SR-503-THEN-OK`, `SR-ECHO`, `SR-SLOW-200` |
+| CTS 2.2 | `SR-OK`, `SR-EMPTY`, `SR-503-THEN-OK`, `SR-ECHO`, `SR-SLOW-200`, `SR-DOWN`, `SR-JSON` |
 | CTS 2.3 | `J-PASS-90`, `J-PASS-60`, `J-FAIL-90`, `J-DOWN`, `J-DOWN-THEN-PASS-90`, `J-FAIL-THEN-PASS-90`, `J-PASS-90-A3` |
 | CTS 13.1 | `J-MAP(a, b, c)`, `J-CATCH` |
 | CTS 22 | `SR-BYE`, `SR-HI`, `J-ALARM` |
-| CTS 23 | `SR-CALL(url)`, and the tool targets `cts-stub.example`, `cts-trip.example`, `cts-outside.example`, hosted by the harness |
+| CTS 23 | `SR-CALL(url)`, `SR-CALL-DOWN(url)`, and the tool targets `cts-stub.example`, `cts-trip.example`, `cts-outside.example`, hosted by the harness |
 
 The CTS text is the definition; a harness that differs from it is wrong.
 

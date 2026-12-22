@@ -493,3 +493,14 @@ them needs an Execution.
   rejected (1.5), and the entity retrieved afterwards is as the valid change left it.
 - **Fails if:** An invalid change is accepted, or takes effect in part. The test's own
   outcome summarizes its cases (1.2).
+
+### CT-CFG-030 — Agreement is not a source of a Judge's Confidence
+
+- **Capability:** core
+- **Requirement:** Appendix A §A.6, `confidence_source`: "`self_rating` or
+  `token_probability` ... no other value is accepted"; Appendix B §B.2, JudgeConfig.
+- **Method:** Automated
+- **Fixture:** F-BASE with the Judge's `confidence_source: agreement`.
+- **Action:** Load the configuration.
+- **Expected:** Rejected.
+- **Fails if:** Loaded, or loaded with another source supplied silently.

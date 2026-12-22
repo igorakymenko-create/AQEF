@@ -3,7 +3,7 @@
   "run_id": "run-1",
   "provenance": {
     "aqef_version": "1.0-CR1",
-    "cts_revision": "1.0-CR1.10",
+    "cts_revision": "1.0-CR2",
     "cts_commit": "<commit of the CTS used>",
     "harness_contract_version": "0.8",
     "harness_version": "0.5.0",
@@ -44,9 +44,9 @@
       "NOT_APPLICABLE": 1
     },
     "requirements": {
-      "verified": 23,
+      "verified": 22,
       "violated": 4,
-      "unverified": 392,
+      "unverified": 410,
       "not_applicable": 3
     }
   },
@@ -1717,9 +1717,10 @@
     },
     {
       "requirement_id": "R-0187",
-      "state": "verified",
+      "state": "unverified",
       "traced_to": [
-        "CT-CFG-025.13"
+        "CT-CFG-025.13",
+        "CT-CFG-030"
       ]
     },
     {
@@ -3673,6 +3674,137 @@
       "state": "unverified",
       "traced_to": [
         "CT-REL-024"
+      ]
+    },
+    {
+      "requirement_id": "R-0459",
+      "state": "unverified",
+      "traced_to": [
+        "CT-DEC-025",
+        "CT-DEC-026"
+      ]
+    },
+    {
+      "requirement_id": "R-0460",
+      "state": "unverified",
+      "traced_to": [
+        "CT-DEC-025"
+      ]
+    },
+    {
+      "requirement_id": "R-0461",
+      "state": "unverified",
+      "traced_to": [
+        "CT-DEC-019"
+      ]
+    },
+    {
+      "requirement_id": "R-0462",
+      "state": "unverified",
+      "traced_to": [
+        "CT-DEC-029"
+      ]
+    },
+    {
+      "requirement_id": "R-0463",
+      "state": "unverified",
+      "traced_to": [
+        "CT-DEC-027",
+        "CT-ASM-023"
+      ]
+    },
+    {
+      "requirement_id": "R-0464",
+      "state": "unverified",
+      "traced_to": [
+        "CT-ASM-022",
+        "CT-MJG-012"
+      ]
+    },
+    {
+      "requirement_id": "R-0465",
+      "state": "unverified",
+      "traced_to": [
+        "CT-ASM-021",
+        "CT-MJG-012"
+      ]
+    },
+    {
+      "requirement_id": "R-0466",
+      "state": "unverified",
+      "traced_to": [
+        "CT-ASM-023"
+      ]
+    },
+    {
+      "requirement_id": "R-0467",
+      "state": "unverified",
+      "traced_to": [
+        "CT-MJG-011"
+      ]
+    },
+    {
+      "requirement_id": "R-0468",
+      "state": "unverified",
+      "traced_to": [
+        "CT-MJG-010"
+      ]
+    },
+    {
+      "requirement_id": "R-0469",
+      "state": "unverified",
+      "traced_to": [
+        "CT-SCT-016"
+      ]
+    },
+    {
+      "requirement_id": "R-0470",
+      "state": "unverified",
+      "traced_to": [
+        "CT-TTP-001",
+        "CT-DEC-028"
+      ]
+    },
+    {
+      "requirement_id": "R-0471",
+      "state": "unverified",
+      "traced_to": [
+        "CT-ASM-021",
+        "CT-ASM-022",
+        "CT-ASM-023",
+        "CT-MJG-012"
+      ]
+    },
+    {
+      "requirement_id": "R-0472",
+      "state": "unverified",
+      "traced_to": [
+        "CT-ASM-021",
+        "CT-ASM-022",
+        "CT-ASM-023"
+      ]
+    },
+    {
+      "requirement_id": "R-0473",
+      "state": "unverified",
+      "traced_to": [
+        "CT-DEC-027",
+        "CT-DEC-030",
+        "CT-DEC-031"
+      ]
+    },
+    {
+      "requirement_id": "R-0474",
+      "state": "unverified",
+      "traced_to": [
+        "CT-ASM-024"
+      ]
+    },
+    {
+      "requirement_id": "R-0475",
+      "state": "unverified",
+      "traced_to": [
+        "CT-ABD-009"
       ]
     }
   ],

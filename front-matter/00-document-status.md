@@ -1,14 +1,14 @@
 # 0. Document Status
 
-**Status:** Candidate Recommendation 1.
+**Status:** Candidate Recommendation 2.
 
 **AQEF — AI Quality Engineering Framework**
 
 | Property | Value |
 |---|---|
 | Status | Candidate Recommendation |
-| Version | 1.0-CR1.10 |
-| Date | 2026-11 |
+| Version | 1.0-CR2 |
+| Date | 2026-12 |
 | Maturity | Candidate Recommendation — implementers invited to build and report issues |
 
 ## What "Candidate Recommendation" Means
@@ -19,7 +19,11 @@ where the text could not be followed as written. A Candidate Recommendation is n
 Standard: it may still change, under the rules below, in response to what implementing
 it shows.
 
-This version enters Candidate Recommendation on this evidence:
+Candidate Recommendation 2 replaces Candidate Recommendation 1, whose review closed on
+2026-12-19. It settles what that review and the reference implementation found undecided
+in the text (Front Matter §1), and adds no feature.
+
+AQEF entered Candidate Recommendation on this evidence:
 
 - A reference implementation, written from the specification text alone by a party that
   had not seen the CTS, claims Conformance to the non-negotiable core and to
@@ -63,19 +67,19 @@ Every issue is answered, and the answer recorded: accepted with a change, accept
 editorial, or declined with reasons.
 
 The review period for this Candidate Recommendation runs for at least eight weeks from
-its publication, and closes on 2026-12-19. Issues opened by then are answered before
+its publication, and closes on 2027-02-16. Issues opened by then are answered before
 Candidate Recommendation can end; later issues are answered and considered for the next
 Candidate Recommendation or version.
 
 ## Changes During Candidate Recommendation
 
-- An editorial change, which changes no requirement, is published as a patch: 1.0-CR1.1,
-  1.0-CR1.2, and so on.
+- An editorial change, which changes no requirement, is published as a patch: 1.0-CR2.1,
+  1.0-CR2.2, and so on.
 - A normative change to a feature that is not at risk is published as a new Candidate
-  Recommendation, 1.0-CR2, with the CTS revised to match.
+  Recommendation, 1.0-CR3, with the CTS revised to match.
 - A feature at risk may be removed without a new Candidate Recommendation.
 - A normative change to a feature at risk, found while implementing it, is published as a
-  patch, 1.0-CR1.x, without a new Candidate Recommendation. The CTS tests of that feature
+  patch, 1.0-CR2.x, without a new Candidate Recommendation. The CTS tests of that feature
   are revised in the same patch, and the CTS takes the same number. The revision history marks the change as normative and
   names the feature, and the change is announced where the review is announced. A feature
   that may be removed without a new Candidate Recommendation may be corrected without one.

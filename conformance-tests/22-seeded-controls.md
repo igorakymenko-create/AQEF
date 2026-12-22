@@ -420,3 +420,21 @@ farewell that `greeting-missing` stands for here.
   each with `seeded_control_false_alarm` in `reasons`.
 - **Fails if:** Either Gate passes; either lacks `seeded_control_false_alarm`; or
   `reason` is empty or `null`.
+
+### CT-SCT-016 — An Oracle is not told the answer
+
+- **Capability:** `seeded_controls`
+- **Requirement:** Volume VIII, Seeded Controls: "An Oracle's input MUST NOT contain the
+  verdict expected of the item it assesses, the item's status as a Seeded Control or its
+  kind", and its input for a control "MUST be built from the same fields as its input for any
+  other item of the same clause."
+- **Method:** Harness
+- **Fixture:** F-SEED; scripted Judge `J-CATCH`.
+- **Action:** Execute `cts-suite`. Read the full input of each call the scripted Judge
+  received, headers and metadata included.
+- **Expected:** The call for `s-control` does not contain `s-control`, the text of
+  `planted_defect`, `seeded_control`, or any field saying that the item is a control, of
+  which kind, or what verdict is expected. Apart from the Conversation and identifiers that
+  carry no meaning, the calls for `s-control` and `s-greeting` have the same content.
+- **Fails if:** Any of these appears, or the two calls differ in a way that shows which is
+  the control.

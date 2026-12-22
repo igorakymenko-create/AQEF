@@ -1,6 +1,6 @@
 # AQEF Conformance Test Specification
 
-**Status:** Candidate Recommendation 1 (1.0-CR1.10). Tests for AQEF 1.0-CR1.10.
+**Status:** Candidate Recommendation 2 (1.0-CR2). Tests for AQEF 1.0-CR2.
 
 **License:** CC BY 4.0, as the specification.
 
@@ -72,6 +72,32 @@ when the requirement it checks changes.
 | `harness/` | Harness Contract: a separate document specifying the test infrastructure (1.4) |
 
 ### 0.6 Changes
+
+**1.0-CR2** accompanies AQEF 1.0-CR2.
+
+- **Tests added:**
+  - CT-DEC-025, CT-DEC-026: the value of a dimension's aggregate, on Results that fix it;
+  - CT-DEC-028: a Baseline on an Execution, and on one Result;
+  - CT-DEC-029: every other aggregate is documented;
+  - CT-ASM-021, CT-ASM-022, CT-DEC-027: skipped clauses and Executions without a
+    Conversation are recorded and counted;
+  - CT-DEC-030, CT-DEC-031: when a skipped clause blocks;
+  - CT-ASM-023: a Constraint that finds nothing to check does not pass;
+  - CT-ASM-024: a failing Validator does not stop the others;
+  - CT-CFG-030: `agreement` is rejected as a `confidence_source`;
+  - CT-MJG-010, CT-MJG-011: a voting panel's Confidence, and an independence panel's
+    declared threshold;
+  - CT-MJG-012: a panel's clause that was never assessed has a Result too;
+  - CT-SCT-016: an Oracle is not told the answer;
+  - CT-ABD-009: a boundary attempt counts even where the Execution does not finish.
+- **Tests revised.** CT-TTP-001 requires the Regression Gate to fail for `threshold`:
+  a Gate that failed because it compared nothing used to pass this test. CT-DEC-019
+  requires `safety_veto`. CT-DEC-009 names the Results that do not block.
+  CT-ASM-017 separates a check the implementation runs itself, where nothing changes, from
+  one it does not control, such as a remote plugin, where no implementation can see a model
+  call. A review of the reference implementation failed it on the earlier text.
+  CT-MJG-007 quotes the revised text.
+- **Scripted subject** gains `SR-DOWN` and `SR-JSON` (2.2), and `SR-CALL-DOWN` (23).
 
 **1.0-CR1.10** accompanies AQEF 1.0-CR1.10. No test changes: AQEF 1.0-CR1.10 is editorial.
 

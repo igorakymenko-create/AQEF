@@ -1,5 +1,5 @@
 # AQEF — AI Quality Engineering Framework
-### Master Index (Candidate Recommendation 1.0-CR1.10)
+### Master Index (Candidate Recommendation 1.0-CR2)
 
 Legend: ✅ drafted & confirmed · 🟨 partially drafted · ⬜ not yet drafted
 

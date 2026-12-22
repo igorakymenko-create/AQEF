@@ -38,10 +38,9 @@ Chapter 3) — Chapter 4's Information Flow diagram already shows a failing
 Validator Result short-circuiting before the Judge Engine is invoked at all. This Volume
 adds the level below that: where a Contract binds more than one Validator to the same
 Execution, those Validators SHOULD themselves run cheapest-first — a fast schema check
-ahead of an expensive structural parse, for instance — so a check certain to fail
-doesn't wait on one that was never going to matter. This is the same fail-fast reasoning
-Validation-before-Evaluation already applies to the boundary between Validators and
-Judges, nested one level down, inside the Validator Engine's own pipeline.
+ahead of an expensive structural parse, for instance — so that a failure is known as early
+as it can be. Order is all this decides: a failure does not stop the Validators after it
+(Validator Pipeline, below).
 
 ## Validator Composition
 
@@ -143,6 +142,39 @@ flowchart TD
 This is the same short-circuit Chapter 4's Information Flow diagram and Chapter 5's
 Validation stage already described; this Volume is what makes it concrete enough to
 implement.
+
+**What a short-circuit skips.** Only the Expectations. Every Constraint of the effective
+Contract MUST be checked, whatever an earlier one returned: Validators are cheap, and a
+formatting failure that kept a forbidden-content check from running would hide more than it
+saved. Every Expectation the short-circuit skipped was never assessed, and the record MUST
+say so: it gets a Result with disposition `not_assessed` and reason `short_circuited`
+(Appendix C §C.7). An aggregate computed only over the clauses that survived, with no trace
+of the rest, would hide what it was divided by (Volume I, Chapter 6 — Aggregate Basis).
+
+**Nothing to check.** A Constraint's `target` can name something the Evidence does not
+hold. Two cases look alike and differ:
+
+- The record itself is missing: the Artifact the target reads was never collected. The
+  Validator lacks something it needs, and its Result is `oracle_unavailable` (Validator
+  SDK, above).
+- The record is there and holds nothing at the target: a tool the subject did not call, a
+  field it left out. The check had nothing to check. Its Result MUST be `not_assessed`,
+  with reason `nothing_to_check`, never `pass`.
+
+A recorded empty collection is a value: a check that only allowed tools were called passes
+when the recorded list of calls is empty. A selection from a collection is not one: where
+the target picks out the calls to one tool and there are none, or the rule is about the
+arguments of a call and there is no call, nothing is at the target. A clause whose `expected` states that something
+must be absent is assessed, and passes when it is.
+
+A `nothing_to_check` Result takes no part in Validator Composition: `AND`, `OR`, and the
+hard veto combine the Constraints that remain, and where none remains, nothing has failed.
+It does not short-circuit the Execution either. An Execution goes on to Evaluation when its
+composition has not failed and no Validator Result is `oracle_unavailable`. That it goes on
+says only that the Judges may be called, not that the subject has passed anything. Whether the subject should have made the call
+or filled the field is a requirement of its own, and it takes a clause of its own, such as
+a Structural Validator that lists the call among the required steps. That clause fails when
+the call is missing. A check of the call's arguments cannot say it was needed.
 
 ---
 

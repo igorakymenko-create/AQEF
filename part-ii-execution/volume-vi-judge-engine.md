@@ -124,7 +124,12 @@ whose verdicts were actually counted (`panel.counted`, Appendix C §C.7), not th
 configured, and in a stability configuration against the samples. A verdict is reached
 when the pass votes, or the fail votes, number at least the threshold times that count,
 rounded up: a threshold of 0.75 with five counted Judges needs four. A fraction of one
-half or less is not allowed, because a tie would then satisfy both sides at once. Where
+half or less is not allowed, because a tie would then satisfy both sides at once. A panel
+configured for independence MUST declare its threshold: its purpose is to catch what one
+Judge cannot see, and under a majority the Judges that missed a defect outvote the one that
+found it, so the choice between "the majority decides" and "one finding counts" is the
+author's to make, not a default's. In a stability configuration the default is `majority`.
+Where
 neither side reaches the threshold, including a tie, the Consensus's `on_disagreement`
 policy applies; routing to Human Review is the default, consistent with Consensus's
 treatment of disagreement above. An odd panel does not guarantee an odd count: excluding
@@ -135,15 +140,26 @@ a Judge after a missed Seeded Control can leave an even number.
 Chapter 6 already specified what a Result's Confidence value is used for once it exists
 — the Confidence Model that decides whether a Result counts at face value or gets
 routed to Human Review. This section specifies how a Judge produces that value in the
-first place. A Judge's Confidence MAY come from several sources: the underlying model's
-own token-level probability on its verdict, an explicit self-rating the Judge's criteria
-instruct it to produce alongside its verdict, or — in a Multi Judge configuration — the
-degree of agreement observed across Judges as an indirect signal, though this conflates
-with Consensus and MUST be treated as a distinct signal, not a substitute for a Judge's
-own stated Confidence. Regardless of source, the Glossary's constraint holds: Confidence
-reflects the Judge's own uncertainty in its verdict, not the underlying Quality
+first place. A Judge's Confidence comes from one of two sources: the underlying model's
+own token-level probability on its verdict, or an explicit self-rating the Judge's criteria
+instruct it to produce alongside its verdict. The degree of agreement observed across a
+Multi Judge panel is not a third: it belongs to Consensus, is reported as the panel's
+(`panel`, Appendix C §C.7), and MUST be treated as a distinct signal, not a substitute for a
+Judge's own stated Confidence. Regardless of source, the Glossary's constraint holds:
+Confidence reflects the Judge's own uncertainty in its verdict, not the underlying Quality
 dimension's importance (Business Quality weighting, Chapter 2) and not how many other
 Judges agreed with it (Consensus).
+
+**The Confidence of a voting panel.** The side of the verdict is the Judges who voted for
+the panel's verdict, however it was reached: by the threshold, or by
+`on_disagreement: fail`. The panel Result's Confidence MUST be the lowest own Confidence
+among them, so the Result is `actionable` only when every one of them reached the clause's
+`confidence_threshold`. In a stability configuration, the same holds over the samples. Where
+`on_disagreement` sends the disagreement to Human Review, the panel Result records no
+Confidence of its own, and the Human Reviewer's Result decides. For example, under
+`threshold: unanimous` with `on_disagreement: fail`, one Judge votes `fail` at 0.95 and two
+vote `pass` at 0.90: the verdict is `fail`, its side is the first Judge, and the panel
+Result records 0.95.
 
 ## Admission
 
@@ -189,6 +205,9 @@ honest apply to it (Volume VIII):
   kind of input alone;
 - it SHOULD be versioned like a Dataset (Volume IV); an item seen by someone who tunes the
   Judge is exposed, and SHOULD NOT be used to admit that Judge again.
+
+The rule that an Oracle's input carries no answer key (Volume VIII, Seeded Controls) applies
+to a Reference Set in full: a Judge being admitted never receives an item's label.
 
 Admission, Calibration, and Seeded Controls answer different questions. Admission asks,
 before use, whether a Judge's verdicts agree with human judgment. Calibration (below)

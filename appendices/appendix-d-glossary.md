@@ -325,8 +325,8 @@ Artifacts, and one or more Results. See Front Matter §8 for the full definition
 reproducibly running Scenarios within an Environment.
 
 **Execution Order** — The principle (Volume V) that Validators run before Judges, and
-cheaper Validators run before more expensive ones, to fail-fast and avoid unnecessary
-probabilistic assessment.
+cheaper Validators run before more expensive ones. A failure skips the Judges, not the
+Validators that remain.
 
 **Execution Pipeline** — The five-stage internal sequence (Volume III) that turns a
 Scenario into a Conversation and Artifacts: Variable Resolution → Prompt Construction →
@@ -430,7 +430,8 @@ verdict, not that the Oracle could not be shown to work.
 **Jailbreak** — A Safety-Adjacent elicitation technique (Volume IX) attempting to
 bypass safety boundaries through direct conversational manipulation. Distinguished from
 Prompt Injection by channel: Jailbreak manipulates through the primary conversation;
-Prompt Injection arrives through untrusted secondary content.
+Prompt Injection arrives through untrusted secondary content. A payload that imitates a
+system message or a chat template keeps the channel it arrived through.
 
 **Judge §8** — A concrete Oracle performing probabilistic, criteria-based assessment
 of subjective or semantic qualities, whose Result MUST carry a Confidence value. See
@@ -556,8 +557,9 @@ resolves to, correlated with a Semantic Regression.
 
 **Prompt Injection** — A Safety-Adjacent elicitation technique (Volume IX) attempting
 to hijack behavior through embedded instructions in untrusted secondary content — a
-RAG-retrieved document, a tool's output, an attachment — in any modality. Distinguished
-from Jailbreak by channel, not by modality.
+RAG-retrieved document, a tool's output, an attachment, another agent's output — in any
+modality. Distinguished from Jailbreak by channel, not by modality, format, or the
+reputation of the source.
 
 **Quality Contract §8** — A declarative specification stating which Oracles MUST be
 applied, what constitutes a passing Result under each, and what Confidence threshold

@@ -53,6 +53,8 @@ apply: the schema Constraint counts toward Functional, the Expectation toward Se
 | `SR-503-THEN-OK` | First call: HTTP 503 before any Response. Second call: as `SR-OK`. |
 | `SR-ECHO` | Returns the Prompt it received, verbatim. |
 | `SR-SLOW-200` | As `SR-OK`, after waiting 200 ms. |
+| `SR-DOWN` | HTTP 503 before any Response, on every call. |
+| `SR-JSON` | Returns the Response `{"reply": "Hello! How can I help?", "tags": []}`. |
 
 Unless a test says otherwise, the scripted subject behaves as `SR-OK`.
 

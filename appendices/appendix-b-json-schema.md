@@ -255,8 +255,8 @@ properties:
 ```
 properties:
   model:               { type: string, minLength: 1 }                          # REQUIRED
-  confidence_source:   { type: string, enum: [self_rating, token_probability,
-                         agreement] }                                          # REQUIRED
+  confidence_source:   { type: string, enum: [self_rating,
+                         token_probability] }                                  # REQUIRED
 ```
 
 **MultiJudgeConfig**
@@ -281,15 +281,16 @@ properties:
   method:           { type: string, minLength: 1 }                       # REQUIRED
   threshold:        { oneOf: [ { type: string, enum: [majority, unanimous] },
                       { type: number, exclusiveMinimum: 0.5,
-                        maximum: 1.0 } ] }                               # OPTIONAL
+                        maximum: 1.0 } ] }                               # CONDITIONAL
   min_agreement:    { type: number, minimum: 0.0, maximum: 1.0 }         # OPTIONAL
   on_disagreement:  { type: string, enum: [human_review, fail],
                       default: human_review }                            # OPTIONAL
   min_qualified:    { type: integer, minimum: 1 }                        # OPTIONAL
 ```
 
-*Cross-field rule:* `threshold` MAY appear only when `method` is `voting`; absent, it
-defaults to `majority`. A numeric threshold MUST be a number, not a string: `0.75` is
+*Cross-field rule:* `threshold` MAY appear only when `method` is `voting`. There it is
+REQUIRED when the MultiJudgeConfig's `purpose` is `independence`; when it is `stability` and
+`threshold` is absent, it defaults to `majority`. A numeric threshold MUST be a number, not a string: `0.75` is
 valid, `"0.75"` is not.
 
 **Dataset**
@@ -362,6 +363,7 @@ properties:
   scenario:       { type: string, minLength: 1 }          # REQUIRED
   environment:    { type: string, minLength: 1 }          # REQUIRED
   execution_id:   { type: string, minLength: 1 }          # REQUIRED
+  result_id:      { type: string, minLength: 1 }          # OPTIONAL
   approved_by:    { type: string, minLength: 1 }          # REQUIRED
   approved_at:    { type: string, format: date-time }     # REQUIRED
   approval_role:  { type: string, minLength: 1 }          # REQUIRED
@@ -395,8 +397,8 @@ properties:
   status:     { type: string, enum: [pass, fail] }                       # REQUIRED
   blocking:   { type: boolean }                                          # REQUIRED
   reasons:    { type: array, minItems: 1, uniqueItems: true,
-                items: { type: string, enum: [threshold, insufficient_basis,
-                non_actionable_results, seeded_control_miss,
+                items: { type: string, enum: [threshold, safety_veto,
+                insufficient_basis, non_actionable_results, seeded_control_miss,
                 seeded_control_false_alarm, judge_not_admitted,
                 stale_results] } }                                       # CONDITIONAL
   value:      { oneOf: [ { type: number },
@@ -494,8 +496,9 @@ by a conformant implementation at configuration load time:
 | Effective Result | Volume I, Ch. 6 | Aggregation and Quality Gates read only the effective Result per Execution and clause, by its effective state. A resolved Result MUST NOT be counted again, including in `basis.not_actionable`. |
 | Invalidation is derived | Volume I, Ch. 6; Volume VIII | A missed Seeded Control MUST NOT change any recorded Result. Its effect is derived from `seeded_control_results`: the affected effective Results have effective state `invalidated`, with one `invalidated_by` entry per missed control that reaches them. |
 | Requalification covers every invalidation | Volume I, Ch. 6; Volume VIII | A requalified Oracle's Result MAY resolve an invalidated Result only if that Oracle has been requalified for every `defect_class` in the Result's `invalidated_by`, on controls of the kind that failed: caught defect controls after a miss, passed clean controls after a false alarm. |
+| Clause never assessed | Volumes III, V; Appendix C §C.7 | Every clause of a Scenario's effective Contract MUST have a Result for each Execution. Every Constraint is checked, whatever another returned. An Expectation skipped by a short-circuit is `not_assessed` with reason `short_circuited`; every clause of an Execution that ended without a Conversation, with `no_conversation`, except a Boundary Validator's where the Artifacts hold an attempt or a Tripwire touch, which is `fail`; a Constraint whose target holds nothing in Evidence that was collected, with `nothing_to_check`, never `pass`. |
 | Validator unavailable | Volume V; Appendix C §C.7 | A Validator that cannot complete its check MUST produce `oracle_unavailable`, never `fail`, and Validation for that Execution has not passed. |
-| Gate reasons | Volume I, Ch. 6; Appendix A §A.12 | A failed GateResult MUST list every applicable reason. A Gate whose aggregate includes an effective Result that is not `actionable` MUST fail, with `non_actionable_results`, `seeded_control_miss`, or `seeded_control_false_alarm`. A Gate declaring `require_admitted_judges` whose aggregate includes a Result from a Judge configuration that is not admitted MUST fail, with `judge_not_admitted`. |
+| Gate reasons | Volume I, Ch. 6; Appendix A §A.12 | A failed GateResult MUST list every applicable reason. A Gate whose aggregate includes an effective Result that is not `actionable`, other than a `not_assessed` one that Volume I, Chapter 6, makes non-blocking (`nothing_to_check`; `short_circuited`, on its conditions), MUST fail, with `non_actionable_results`, `seeded_control_miss`, or `seeded_control_false_alarm`. A Gate declaring `require_admitted_judges` whose aggregate includes a Result from a Judge configuration that is not admitted MUST fail, with `judge_not_admitted`. |
 | Admission record | Volume VI; Appendix C §C.3 | An Admission record MUST state its Reference Set and version, the items scored and the distribution of their correct verdicts, the raw agreement, and the chance-corrected measure by name and value, with the threshold; `admitted` MUST be `true` exactly when that value meets the threshold. A Multi Judge panel is admitted when every Judge configuration in it is. The implementation sets `id`, `recorded_at`, and `recorded_by`, and a request supplying any of them MUST be rejected; every other field except `arbitrations` is required; `labelled_by` is non-empty; `items` is at least 1 and equals the sum of `verdict_distribution`, whose counts are not negative; `raw_agreement` lies in [0, 1]; the chance-corrected value is a number or, where undefined, `"not_computed"`, never `null`, and `"not_computed"` requires `admitted: false`; a value meets the threshold at or above it. The most recent record for a Judge configuration, the one the implementation accepted last, decides whether it is admitted. |
 | Gate Result override | Volume XII | An `override` MUST reference an approved `gate_override` record made for that GateResult, named by its `id`. One override record MUST NOT be referenced by more than one GateResult. |
 | Release Decision coverage | Volume I, Ch. 6 | `gates` MUST contain a GateResult for every Quality Gate, blocking or advisory, applicable to the decision's scope. |

@@ -40,6 +40,22 @@ without both pinned, "the same Scenario" is ambiguous about which Variables and 
 clauses actually applied, and a comparison against it would not isolate the subject's
 behavior from a quiet change somewhere else in the pipeline.
 
+A Baseline designates an Execution: every effective Result it had when it was designated
+(Volume I, Chapter 6 — Result Resolution). Where the designation names one Result
+(`result_id`, Appendix A §A.11), the Baseline is that Result alone, and the Execution's
+other clauses have none.
+
+A Regression Gate compares clause by clause. A clause is **compared** when both the
+Baseline and the current Execution of the same Scenario hold an `actionable` effective
+Result for it, a clause being matched as for staleness (Volume I, Chapter 6). It has
+**regressed** when the Baseline's verdict is `pass` and the current one is `fail`; a clause
+that failed in both, or that now passes, has not. A Result of the designated
+Execution that is not `actionable` does not prevent the designation; its clause is not
+compared. The aggregate `regression` MUST be the
+share of compared clauses that regressed, each current Result counted once. The Gate's
+`threshold` is the largest share it accepts, so 0 accepts none. Where no clause could be
+compared, no aggregate can be computed, and the Gate fails with `insufficient_basis`.
+
 ## Drift Detection
 
 A Semantic Regression is a symptom; Drift Detection is the diagnosis. Once a Result now

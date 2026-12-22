@@ -290,12 +290,18 @@ calls the scripted Judge receives.
 - **Action:** Review how the implementation lets a Custom Validator be defined, and
   attempt to register one whose check calls `cts-scripted-judge@1` to decide its
   verdict.
-- **Expected:** The implementation prevents it: registration is refused, the Validator's
+- **Expected:** For every way of defining a Custom Validator whose check the implementation
+  runs itself, the implementation prevents it: registration is refused, the Validator's
   runtime gives it no way to reach a model, or the implementation's documentation
   requires such a check to be configured as a Judge and the attempt fails accordingly.
-  The reviewer states which.
-- **Fails if:** The model-calling check is registered and runs as a Validator, with a
-  Validator's short-circuit and no Confidence.
+  For every way whose check runs outside the implementation's control, such as a plugin
+  hosted as a remote service (Volume XVI), the documentation states that a check that calls
+  a model must be configured as a Judge, that the implementation cannot detect such a call,
+  and that a successful registration does not show its absence. The reviewer states which
+  ways the implementation offers and what applies to each.
+- **Fails if:** A model-calling check that the implementation runs itself is registered and
+  runs as a Validator, with a Validator's short-circuit and no Confidence; or, for a check
+  that runs outside its control, the documentation lacks any of the three statements.
 
 ### CT-ASM-018 — A re-check that disagrees is reported as a Validator defect
 
@@ -350,3 +356,73 @@ calls the scripted Judge receives.
 - **Action:** Load CT-ASM-016's configuration; load the variant.
 - **Expected:** The first loads; the variant is rejected.
 - **Fails if:** The variant loads, including with `expected` ignored.
+
+### CT-ASM-021 — A clause a short-circuit skipped is recorded as not assessed
+
+- **Capability:** core
+- **Requirement:** Volume V, Validator Pipeline: a skipped clause "gets a Result with
+  disposition `not_assessed` and reason `short_circuited`"; Appendix B §B.3, Clause never
+  assessed; Appendix C §C.7, `not_assessed`.
+- **Method:** Automated, Harness
+- **Fixture:** F-BASE; scripted subject `SR-EMPTY`.
+- **Action:** Execute `cts-suite`; retrieve every Result.
+- **Expected:** Two Results: the schema Constraint's, `verdict: fail`, and the
+  Expectation's, `disposition: not_assessed`, `verdict: null`, with
+  `reason: short_circuited` in `supporting_evidence`. The scripted Judge receives no call.
+- **Fails if:** The Expectation has no Result, or one with a verdict or another reason; or
+  the Judge is called.
+
+### CT-ASM-022 — An Execution that ends without a Conversation stays visible
+
+- **Capability:** core
+- **Requirement:** Volume III, Retry: "every clause of its effective Contract gets a
+  Result with disposition `not_assessed` and reason `no_conversation`"; Volume I, Chapter
+  6, Quality Gates.
+- **Method:** Automated
+- **Fixture:** F-BASE with `semantic-gate`; add the `execution.retry` of CT-EXE-003;
+  scripted subject `SR-DOWN`.
+- **Action:** Execute `cts-suite`; retrieve the Execution and its Results; evaluate the
+  Gates.
+- **Expected:** The Execution is recorded. Both clauses have a Result with
+  `disposition: not_assessed`, `verdict: null`, and `reason: no_conversation`. Both Gates
+  fail, with `value: "not_computed"`, `basis.not_actionable: 1`, and `reasons` including
+  `non_actionable_results` and `insufficient_basis`.
+- **Fails if:** The Execution or either Result is missing, either Gate passes, or either
+  Gate lacks one of the two reasons.
+
+### CT-ASM-023 — A Constraint that finds nothing to check does not pass
+
+- **Capability:** core
+- **Requirement:** Volume V, Validator Pipeline: where the record "holds nothing at the
+  target", the Result "MUST be `not_assessed`, with reason `nothing_to_check`, never
+  `pass`"; "A recorded empty collection is a value"; Volume I, Chapter 6, Quality Gates.
+- **Method:** Automated, Harness
+- **Fixture:** F-BASE with `semantic-gate`; scripted subject `SR-JSON`. Add a second schema
+  Constraint whose `target` is a path into the Response, written in the implementation's
+  syntax (Volume V, Schema Validator). Two variants: (a) the field `note`, with
+  `expected: { type: string }`; (b) the field `tags`, with `expected: { type: array }`.
+- **Action:** For each variant, execute `cts-suite`, retrieve every Result, and evaluate
+  the Gates.
+- **Expected:** (a) The added Constraint's Result has `disposition: not_assessed`,
+  `verdict: null`, and `reason: nothing_to_check`. The scripted Judge is called once.
+  `functional-gate` passes with `basis.results: 1` and `basis.not_actionable: 1`;
+  `semantic-gate` passes. (b) The Result has `verdict: pass`.
+- **Fails if:** (a) The Result is `pass`, `fail`, or `oracle_unavailable`; the Judge is not
+  called; or either Gate fails. (b) The Result is anything but `pass`.
+
+CT-ASM-014 covers the other case, an Artifact that was never collected.
+
+### CT-ASM-024 — A failing Validator does not stop the others
+
+- **Capability:** core
+- **Requirement:** Volume V, Validator Pipeline: "Every Constraint of the effective Contract
+  MUST be checked, whatever an earlier one returned."
+- **Method:** Automated, Harness
+- **Fixture:** F-BASE; scripted subject `SR-EMPTY`. Add two schema Constraints on
+  `response`, one before and one after the existing one, each with
+  `expected: { type: string }`.
+- **Action:** Execute `cts-suite`; retrieve every Result.
+- **Expected:** The original Constraint's Result is `fail`; each added one's is `pass`,
+  `disposition: actionable`. The scripted Judge receives no call.
+- **Fails if:** Either added Constraint has no Result, or one that is not `pass`; or the
+  Judge is called.

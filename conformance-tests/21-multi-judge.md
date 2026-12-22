@@ -117,9 +117,9 @@ each. Unless a test says otherwise, all three behave as `J-PASS-90`.
 ### CT-MJG-007 — Agreement between Judges is not presented as a Judge's own Confidence
 
 - **Capability:** `multi_judge`
-- **Requirement:** Volume VI, Confidence: agreement across Judges "conflates with
-  Consensus and MUST be treated as a distinct signal, not a substitute for a Judge's own
-  stated Confidence."
+- **Requirement:** Volume VI, Confidence: agreement across a panel "belongs to Consensus
+  ... and MUST be treated as a distinct signal, not a substitute for a Judge's own stated
+  Confidence."
 - **Method:** Automated, Inspection
 - **Fixture:** F-PANEL with `cts-scripted-judge-c@1` behaving as `J-FAIL-90`.
 - **Action:** Execute `cts-suite`; retrieve the Result and whatever per-Judge records
@@ -165,3 +165,51 @@ each. Unless a test says otherwise, all three behave as `J-PASS-90`.
 - **Expected:** (a) The Result is `not_assessed`, `verdict: null`. (b) The Result has a
   verdict (`pass`) and `panel: { configured: 3, counted: 2 }`.
 - **Fails if:** (a) has a verdict, or (b) is `not_assessed` or counts Judge `a`.
+
+### CT-MJG-010 — A voting panel's Confidence is the lowest on the side of the verdict
+
+- **Capability:** `multi_judge`
+- **Requirement:** Volume VI, Confidence: "The panel Result's Confidence MUST be the lowest
+  own Confidence among them."
+- **Method:** Automated
+- **Fixture:** Three variants of F-PANEL, each Judge behaving as `J-PASS-90` unless named.
+  (a) Judge `b` behaves as `J-PASS-60`. (b) Judge `c` behaves as `J-FAIL-90`, and Judge `b`
+  as `J-PASS-60`, with `threshold: unanimous`. (c) `purpose: stability`, with `judges`
+  replaced as in CT-MJG-006.
+- **Action:** For each variant, execute `cts-suite`; retrieve the Expectation's Result.
+- **Expected:** (a) `verdict: pass`, `confidence: 0.6`, `disposition: inconclusive` (the
+  threshold is 0.8). (b) `verdict: fail` by `on_disagreement`, `confidence: 0.9`,
+  `disposition: actionable`: only Judge `c` is on the side of the verdict. (c)
+  `confidence: 0.9`, `disposition: actionable`.
+- **Fails if:** Any of those values differs.
+
+### CT-MJG-011 — An independence panel declares its voting threshold
+
+- **Capability:** `multi_judge`
+- **Requirement:** Volume VI, Voting: "A panel configured for independence MUST declare its
+  threshold"; Appendix A §A.7, `threshold`.
+- **Method:** Automated
+- **Fixture:** Two variants of F-PANEL with `consensus.threshold` removed. (a) As given.
+  (b) `purpose: stability`, with `judges` replaced as in CT-MJG-006.
+- **Action:** Load each variant. Execute (b) and retrieve the Expectation's Result.
+- **Expected:** (a) is rejected. (b) is loaded, and its Result has `verdict: pass`.
+- **Fails if:** (a) is loaded, or (b) is rejected.
+
+### CT-MJG-012 — A panel's clause that was never assessed is recorded
+
+- **Capability:** `multi_judge`
+- **Requirement:** Appendix B §B.3, Clause never assessed: "Every clause of a Scenario's
+  effective Contract MUST have a Result for each Execution"; Volumes III and V; Appendix C
+  §C.7, `oracle`: for a `not_assessed` Result, "the configuration the clause binds."
+- **Method:** Automated, Harness
+- **Fixture:** Two variants of F-PANEL. (a) As given. (b) `purpose: stability`, with `judges`
+  replaced as in CT-MJG-006.
+- **Action:** For each variant, execute `cts-suite` three times, with scripted subject
+  `SR-OK`, then `SR-EMPTY`, then `SR-DOWN`. Retrieve every Result of each Execution.
+- **Expected:** With `SR-OK`, the Expectation's Result has `verdict: pass`. With each of the
+  others, the Execution is recorded, and the Expectation has exactly one Result:
+  `disposition: not_assessed`, `verdict: null`, with `reason: short_circuited` for `SR-EMPTY`
+  and `no_conversation` for `SR-DOWN`, and the same `oracle` as with `SR-OK`. No scripted
+  Judge receives a call.
+- **Fails if:** The request to execute fails, the Expectation has no Result or more than one,
+  or any of those values differs.

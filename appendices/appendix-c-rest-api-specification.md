@@ -281,7 +281,7 @@ operation modifies or replaces a Snapshot.
 | Method | Path | Description | Permission |
 |---|---|---|---|
 | GET | `/projects/{project}/baselines` | List approved Baselines. | `read` |
-| POST | `/projects/{project}/baselines` | Designate an Execution as Baseline. Governed by Approval Workflow. | `baseline_approve` |
+| POST | `/projects/{project}/baselines` | Designate an Execution as Baseline, or, with `result_id`, one of its Results. Governed by Approval Workflow. | `baseline_approve` |
 | GET | `/projects/{project}/baselines/{baseline}` | Retrieve Baseline details. | `read` |
 
 **Quality Gate**
@@ -425,7 +425,7 @@ configuration entities, but Result is runtime output, so it belongs here.
 | `clause` | String | MUST | The Contract clause applied: a stable reference to the clause within the Contract version in force for that Execution, using the clause's `id` (Appendix A §A.5) where it declares one. |
 | `resolves` | String | MAY | The `id` of an earlier Result for the same `execution` and `clause` that this Result resolves (Volume I, Chapter 6 — Result Resolution). Absent otherwise. |
 | `oracle_type` | String | MUST | `validator`, `judge`, or `human_reviewer`. |
-| `oracle` | String | MUST | Which Oracle configuration produced this Result, with its version: a Validator's name and version (a plugin's included), a Judge's model and criteria configuration, or, for a Human Reviewer, the review role. The reviewing Person is recorded in `supporting_evidence`. What "the same Oracle" and "a requalified Oracle" mean (Volume I, Chapter 6; Volume VIII) is decided against this field. |
+| `oracle` | String | MUST | Which Oracle configuration produced this Result, with its version: a Validator's name and version (a plugin's included), a Judge's model and criteria configuration, or, for a Human Reviewer, the review role. The reviewing Person is recorded in `supporting_evidence`. What "the same Oracle" and "a requalified Oracle" mean (Volume I, Chapter 6; Volume VIII) is decided against this field. For a `not_assessed` Result, the configuration the clause binds, which would have produced it. |
 | `verdict` | String or `null` | MUST | `pass` or `fail`. `null` only when `disposition` is `awaiting_review`, `oracle_unavailable`, or `not_assessed` — no verdict has been reached. |
 | `confidence` | Float (0.0–1.0) or `"not_applicable"` | MUST | Never omitted and never bare `null`. `"not_applicable"` for every Validator Result (Volume V), for a Human Reviewer Result whose review captures no Confidence (Volume II; Appendix A §A.5, `captures_confidence`), and for any Result with no verdict yet. |
 | `disposition` | String | MUST | `actionable`, `inconclusive`, `awaiting_review`, `oracle_unavailable`, or `not_assessed`. See below. |
@@ -468,17 +468,27 @@ previously named as a field:
   Re-attempting a call that failed before any verdict was returned is not such a retry
   (Volume VI — Human Review); `oracle_unavailable` is what remains when every attempt
   failed.
-- **`not_assessed`** — the Oracle was deliberately not invoked: it had missed a Seeded
-  Control of the clause's defect class, or raised a false alarm on one, earlier in the
-  same run (Volume VIII), or a Multi
-  Judge panel fell below its quorum (Volume VI). `verdict` is `null`. The Evidence is
-  kept, and a requalified Oracle MAY assess it later as a new Result, which resolves this
-  one; this Result is not modified.
+- **`not_assessed`** — no assessment took place, for a reason other than an Oracle that
+  could not be reached. `verdict` is `null`, and `supporting_evidence` MUST carry a `reason`,
+  one of:
+
+  | `reason` | What happened | At a Quality Gate |
+  |---|---|---|
+  | `seeded_control` | The Oracle had missed a Seeded Control of the clause's defect class, or raised a false alarm on one, earlier in the same run (Volume VIII). | Blocks |
+  | `below_quorum` | A Multi Judge panel fell below its quorum (Volume VI). | Blocks |
+  | `no_conversation` | The Execution ended without a Conversation, after its Retries (Volume III). | Blocks |
+  | `short_circuited` | A Validator Result stopped the Execution before this Expectation (Volume V). | Counted. Blocks where the clause counts toward `safety`, or where no blocking Gate reads the Validator Result that caused it (Volume I, Chapter 6) |
+  | `nothing_to_check` | The Evidence was collected and holds nothing at the Constraint's target (Volume V). | Counted, does not block |
+
+  Under the first two, the Evidence is kept, and a requalified Oracle MAY assess it later as
+  a new Result, which resolves this one. Nothing resolves the other three: a new Execution
+  gives new Results. This Result is not modified in any case.
 
 A Result's **effective state** is `invalidated` when `invalidated_by` has at least one
 entry, and its `disposition` otherwise (Volume I, Chapter 6 — Result Resolution). A Quality Gate
 reading an aggregate that includes any effective Result whose effective state is not
-`actionable` MUST treat that Result as blocking. There is no configuration that turns
+`actionable` MUST treat that Result as blocking, except a `not_assessed` one the
+table above says does not block. There is no configuration that turns
 this off: the way past a non-`actionable` Result is to resolve it, or, for a blocking
 Gate, an override approved for that one Gate Result (Volume XII). A Result that another
 Result `resolves` is not counted again.

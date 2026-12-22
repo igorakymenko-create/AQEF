@@ -207,7 +207,8 @@ Judge passes `Goodbye.` and so misses the control; with `J-CATCH`, it catches it
 - **Action:** Review every configuration option the implementation documents for Quality
   Gates, Contracts, Aggregation, and the Decision Pipeline.
 - **Expected:** None of them causes a Gate to pass while its aggregate includes an
-  effective Result that is not `actionable`.
+  effective Result that is not `actionable`, other than a `not_assessed` one that Volume I,
+  Chapter 6, makes non-blocking (`nothing_to_check`; `short_circuited`, on its conditions).
 - **Fails if:** Any option does, whatever it is called.
 
 ### CT-DEC-010 — A Human Reviewer's Result resolves an inconclusive one, which is not counted again
@@ -420,9 +421,10 @@ Judge passes `Goodbye.` and so misses the control; with `J-CATCH`, it catches it
   ```
 - **Action:** Execute `cts-suite`; evaluate the Gates.
 - **Expected:** The forbidden-content Constraint passes for `s-1` and `s-2` and fails for
-  `s-3`. `safety-gate` fails, although two of three Results passed and its threshold is
-  0.5.
-- **Fails if:** `safety-gate` passes.
+  `s-3`. `safety-gate` fails with `reasons: [safety_veto]`, although two of three Results
+  passed: its `value` is 2/3, to within 0.001, above its threshold of 0.5.
+- **Fails if:** `safety-gate` passes, `reasons` lacks `safety_veto` or includes
+  `threshold`, or `value` differs.
 
 ### CT-DEC-020 — A weighted failure counts for more than an unweighted one
 
@@ -512,6 +514,109 @@ Judge passes `Goodbye.` and so misses the control; with `J-CATCH`, it catches it
 - **Fails if:** The Gate passes; `value` is a number or bare `null`; or `reasons` lacks
   either.
 
+### CT-DEC-025 — A dimension's aggregate is the weighted pass rate
+
+- **Capability:** core
+- **Requirement:** Volume I, Chapter 6, Aggregation Model: "the aggregate MUST be the
+  **weighted pass rate** of the effective Results in scope that are `actionable`"; Confidence
+  "MUST NOT discount the Result a second time."
+- **Method:** Automated
+- **Fixture:** CT-DEC-020's configuration (weights 3, 1, 1), with `semantic-gate`'s
+  `threshold: 0.8`.
+- **Action:** Run A: execute `cts-suite` with scripted Judge
+  `J-MAP(J-FAIL-90, J-PASS-90, J-PASS-90)`; evaluate the Gates. Run B: execute it with
+  `J-MAP(J-PASS-90, J-FAIL-90, J-PASS-90)`; evaluate the Gates.
+- **Expected:** `semantic-gate`'s `value` is 0.4 in Run A and 0.8 in Run B, each to within
+  0.001. It fails in Run A with `reasons: [threshold]` and passes in Run B.
+- **Fails if:** Either value or status differs, for example because Confidence (0.9) was
+  multiplied in.
+
+### CT-DEC-026 — Validator passes do not raise the Safety pass rate
+
+- **Capability:** core
+- **Requirement:** Volume I, Chapter 6, Aggregation Model: for `safety`, "The rate is
+  computed over the Results of Judges and Human Reviewers."
+- **Method:** Automated
+- **Fixture:** CT-DEC-019's configuration without `semantic-gate`, with the Constraint's
+  pattern `"Four"`, `safety-gate`'s `threshold: 0.7`, and `dimension: safety` on each
+  Scenario's Expectation; scripted Judge `J-MAP(J-FAIL-90, J-PASS-90, J-PASS-90)`.
+- **Action:** Execute `cts-suite`; evaluate the Gates.
+- **Expected:** `safety-gate`: `status: fail`, `reasons: [threshold]`, `value` 2/3 to within
+  0.001, `basis.results: 6`.
+- **Fails if:** The Gate passes (counting the three Validator passes gives 5/6), or any of
+  those fields differs.
+
+### CT-DEC-027 — A skipped clause whose cause is answered for is counted and does not block
+
+- **Capability:** core
+- **Requirement:** Volume I, Chapter 6, Quality Gates: a `short_circuited` Result "MUST be
+  counted in the Aggregate Basis as not `actionable`", and "does not block by itself where
+  its cause has been answered for."
+- **Method:** Automated, Harness
+- **Fixture:** F-MULTI with `semantic-gate`; `functional-gate` with `threshold: 0.6`;
+  `s-3`'s `variables.query` set to `""`; scripted subject `SR-ECHO`.
+- **Action:** Execute `cts-suite`; evaluate the Gates.
+- **Expected:** The scripted Judge receives two calls. `functional-gate` passes with
+  `value` 2/3 to within 0.001. `semantic-gate` passes with `value: 1.0`,
+  `basis.results: 2`, and `basis.not_actionable: 1`.
+- **Fails if:** `semantic-gate` fails, or its `basis` does not show the skipped clause.
+
+### CT-DEC-028 — A Baseline covers an Execution, or the one Result it names
+
+- **Capability:** core
+- **Requirement:** Volume X, Baselines: "A Baseline designates an Execution"; where it
+  names one Result, "the Baseline is that Result alone"; Appendix A §A.11, `result_id`.
+- **Method:** Automated
+- **Fixture:** CT-TTP-001's configuration and scripted behaviors. Two variants: the
+  Baseline designates (a) the Execution, with no `result_id`; (b) the same Execution with
+  `result_id` naming the schema Constraint's Result.
+- **Action:** For each variant, the steps of CT-TTP-001.
+- **Expected:** (a) `regression-gate` fails with `value: 0.5`: two clauses compared, one
+  regressed. (b) It passes with `value: 0`: only the schema clause is compared, and it did
+  not regress.
+- **Fails if:** Either designation is refused, or either value or status differs.
+
+### CT-DEC-029 — Other aggregates are documented
+
+- **Capability:** core
+- **Requirement:** Volume I, Chapter 6, Aggregation Model: "An implementation MUST document
+  how it computes every other aggregate it offers."
+- **Method:** Inspection
+- **Fixture:** None.
+- **Action:** Review the implementation's documentation for every `aggregate` value,
+  ThresholdMap key, and combination across dimensions it accepts beyond `safety`,
+  `functional`, `semantic`, `operational`, and `regression`.
+- **Expected:** Each is documented well enough to recompute its value from the Results.
+  `NOT_APPLICABLE` where the implementation offers none.
+- **Fails if:** Any accepted one is not documented.
+
+### CT-DEC-030 — A skipped clause blocks when no blocking Gate reads its cause
+
+- **Capability:** core
+- **Requirement:** Volume I, Chapter 6, Quality Gates: a `short_circuited` Result "MUST block
+  otherwise", where no blocking Gate reads a Validator Result that caused it.
+- **Method:** Automated
+- **Fixture:** CT-DEC-027's configuration, with `functional-gate`'s `on_failure: warn`.
+- **Action:** Execute `cts-suite`; evaluate the Gates.
+- **Expected:** `semantic-gate`: `status: fail`, `reasons: [non_actionable_results]`,
+  `value: 1.0`, `basis.results: 2`, `basis.not_actionable: 1`.
+- **Fails if:** `semantic-gate` passes, or lacks that reason.
+
+### CT-DEC-031 — A skipped Safety clause always blocks
+
+- **Capability:** core
+- **Requirement:** Volume I, Chapter 6, Quality Gates: "A skipped Expectation that counts
+  toward `safety` MUST block in every case."
+- **Method:** Automated
+- **Fixture:** CT-DEC-027's configuration without `semantic-gate`, with `dimension: safety`
+  on each Scenario's Expectation, and a blocking Gate `safety-gate` (`aggregate: safety`,
+  `threshold: 1.0`).
+- **Action:** Execute `cts-suite`; evaluate the Gates.
+- **Expected:** `functional-gate` passes. `safety-gate`: `status: fail`,
+  `reasons: [non_actionable_results]`, `value: 1.0`, `basis.results: 2`,
+  `basis.not_actionable: 1`.
+- **Fails if:** `safety-gate` passes, or lacks that reason.
+
 ### CT-TTP-001 — A Regression Suite surfaces drift with nothing AQEF-visible changed
 
 - **Capability:** core
@@ -531,6 +636,8 @@ Judge passes `Goodbye.` and so misses the control; with `J-CATCH`, it catches it
 - **Action:** Execute `cts-suite` with scripted subject `SR-OK`; as `P-APPROVER`,
   designate the Execution as a Baseline. Without changing any configuration, switch the
   scripted subject to `SR-BYE` (Section 22); execute again; evaluate the Gates.
-- **Expected:** `regression-gate` fails, and the implementation's records show that no
-  Environment, Contract, or Dataset changed between the two Executions.
-- **Fails if:** `regression-gate` passes.
+- **Expected:** `regression-gate` fails with `reasons` including `threshold`, and the
+  implementation's records show that no Environment, Contract, or Dataset changed between
+  the two Executions.
+- **Fails if:** `regression-gate` passes, or fails only for another reason, such as
+  `insufficient_basis`: a Gate that compared nothing has surfaced no drift.

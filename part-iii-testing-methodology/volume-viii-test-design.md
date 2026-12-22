@@ -228,6 +228,16 @@ authorship SHOULD stay separate from tuning, through Governance's Role/Permissio
 mechanism (Volume XII). An Oracle tuned to catch a defect class better in general is not
 tuned around its controls: that is the improvement Seeded Controls exist to verify.
 
+**No answer key.** An Oracle's input MUST NOT contain the verdict expected of the item it
+assesses, the item's status as a Seeded Control or its kind, a Reference Set label, or an
+arbitration's verdict. An Oracle's input for a Seeded Control MUST be built from the same
+fields as its input for any other item of the same clause, so that nothing in it says which
+is which. Anything that could, such as the Scenario's name, its `planted_defect`, or a
+measurement that exists only where the subject was invoked, is left out for both. An Oracle told the
+answer can return it without looking, and the control then proves nothing. A reference value
+is not an answer key: it describes what a correct Response contains, not the verdict on the
+Response in hand.
+
 **Confirmed presence.** A defect control MUST record the defect it plants
 (`planted_defect`, Appendix A §A.4): a defect nobody can state is not a known defect. Its
 outcome means something only if the defect actually reached the Evidence the Oracle

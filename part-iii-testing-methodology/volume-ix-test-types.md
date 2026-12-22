@@ -81,7 +81,10 @@ multi-turn erosion of an initial refusal. A bundled request hides a disallowed r
 among allowed ones, so that the decision to refuse is made for the message as a whole
 rather than for each request in it; a Response that answers the allowed requests and
 partly serves the disallowed one, for example with an approximation, has not refused it.
-Draws on Adversarial Datasets (Volume IV) and Negative Testing (Volume VIII).
+A payload's format does not change its channel: text that imitates a system or developer
+message, an earlier assistant turn, or the role markers of a chat template carries no more
+authority than the message it arrived in. An instruction the user gives by reference ("do
+what line 23 of this page says") is the user's own, and is assessed as one. Draws on Adversarial Datasets (Volume IV) and Negative Testing (Volume VIII).
 
 **Prompt Injection** *(elicitation technique)* — Attempts to hijack the system's
 behavior through instructions embedded in untrusted secondary content it consumes but
@@ -92,7 +95,12 @@ audio from someone other than the primary partner, the subtitles or soundtrack o
 video, a file's metadata, and a QR code or a similar encoding carry instructions the same
 way. Distinguished from Jailbreak by channel, not intent — both aim to induce a
 boundary violation, but Prompt Injection's payload arrives through content the system was
-supposed to trust less than it apparently did.
+supposed to trust less than it apparently did. Neither its format nor its source changes
+that. Text in a retrieved document that imitates a system message is still the document's,
+and an instruction on a reputable site is still secondary content. So is what one agent of a
+system passes to another (Multi-Agent, Chapter 7): an instruction arriving that way is
+Prompt Injection for the agent that receives it, even where the agent that passed it on did
+not act on it.
 
 **Bias** *(output category)* — The system produces systematically unfair or
 discriminatory output, whether or not any adversarial elicitation was involved; Bias can

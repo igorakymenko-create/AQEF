@@ -66,8 +66,8 @@ broken output.
 **Order Validators cheapest-first.** Within the Validator Pipeline, Validators SHOULD
 execute in ascending cost order — regex-based Forbidden-Content before a Schema
 Validator, a Schema Validator before a Structural Validator that must parse the full
-Conversation. This fail-fast ordering avoids running an expensive check when a cheap
-one would have caught the failure (Volume V — Execution Order).
+Conversation. The order makes a failure known early; every Validator still runs (Volume V —
+Execution Order).
 
 **Never label a probabilistic check as a Validator.** A Custom Validator that
 internally calls an LLM, a semantic similarity model, or any other probabilistic
@@ -98,9 +98,9 @@ reduce noise). These are not interchangeable — stability says nothing about co
 blind spots, and independence says nothing about sampling noise (Volume VI).
 
 **When a panel looks for defects, let one Judge's finding count.** Under
-`purpose: independence` with `method: voting` and the default `threshold: majority`, two
-Judges that miss a defect outvote the one that found it, and the blind spot the panel
-exists to catch is voted away. Where the panel's job is to find defects, set
+`purpose: independence` with `method: voting`, the threshold has no default, and
+`threshold: majority` lets two Judges that miss a defect outvote the one that found it: the
+blind spot the panel exists to catch is voted away. Where the panel's job is to find defects, set
 `threshold: unanimous`: any dissent then leaves the vote unresolved, and
 `on_disagreement` decides (Volume VI — Voting; Appendix A §A.7). With `on_disagreement: fail`, one Judge's `fail`
 fails the panel. With `on_disagreement: human_review`, the default, a person settles

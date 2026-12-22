@@ -246,7 +246,7 @@ VII).
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `validator` | String | MUST | Validator type: `schema`, `tool-call`, `structural`, `forbidden-content`, `latency`, `cost`, `boundary`, or a Custom Validator name. |
-| `target` | String | MUST | What to inspect: `response`, `conversation`, `artifacts.*`, or a specific path. |
+| `target` | String | MUST | What to inspect: `response`, `conversation`, `artifacts.*`, or a specific path. Where the Evidence holds nothing at the target, the Result is `not_assessed`, never `pass`; where the Artifact it reads was never collected, `oracle_unavailable` (Volume V — Validator Pipeline). |
 | `expected` | Any | MUST | The threshold, schema, pattern(s), or rule the Validator checks against — for example, a `forbidden-content` Constraint's `patterns` list lives *inside* `expected`, not as a sibling field. Structure varies by validator type. A `schema` Constraint's schema applies to the target value as the Evidence holds it: a Response is text (Volume V, Built-in Validators). For a Custom Validator, the structure is the one the implementation documents for it; a structure it does not accept MUST be rejected when the configuration is loaded, never ignored. |
 | `veto` | Boolean | MAY | If true, failure of this Constraint is a Hard Veto (Volume V). Default: `false`. |
 | `id` | String | MAY | Identifies this clause across Contract Composition (Volume VII). Two contributed clauses are the same clause only when they declare the same `id`: identical content is one clause, differing content is a composition conflict. A clause without `id` is never the same clause as another, and simply applies. Unique within one Contract. Where present, a Result's `clause` uses it (Appendix C §C.7). |
@@ -294,7 +294,7 @@ Configuration for a single Judge (Volume VI).
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `model` | String | MUST | Model used for assessment. MUST NOT be identical to the subject's model configuration, and SHOULD NOT be from the same model family where this can be avoided (Independent Oracles, Volume I, Chapter 3). |
-| `confidence_source` | String | MUST | How Confidence is derived: `self_rating`, `token_probability`, or `agreement`. |
+| `confidence_source` | String | MUST | How Confidence is derived: `self_rating` or `token_probability`. Agreement across Judges is not a source of a Judge's Confidence, and no other value is accepted (Volume VI — Confidence). |
 
 ## A.7 — MultiJudgeConfig
 
@@ -313,7 +313,7 @@ Configuration for running multiple Judges (Volume VI).
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `method` | String | MUST | `voting`, `confidence_weighted_mean`, or implementation-defined. |
-| `threshold` | String or Float | MAY | Only for `method: voting`. `majority` (more than half), `unanimous` (all), or a number greater than 0.5 and at most 1.0, written as a number, not a string. Counted against the Judges actually counted (`panel.counted`, Appendix C §C.7), or the samples in a stability configuration. A verdict is reached when pass or fail votes reach at least ⌈threshold × count⌉; otherwise `on_disagreement` applies (Volume VI — Voting). Default: `majority`. |
+| `threshold` | String or Float | MUST (if `method` is `voting` and the panel's `purpose` is `independence`); MAY otherwise | Only for `method: voting`. `majority` (more than half), `unanimous` (all), or a number greater than 0.5 and at most 1.0, written as a number, not a string. Counted against the Judges actually counted (`panel.counted`, Appendix C §C.7), or the samples in a stability configuration. A verdict is reached when pass or fail votes reach at least ⌈threshold × count⌉; otherwise `on_disagreement` applies (Volume VI — Voting). Default, in a stability configuration only: `majority`. |
 | `min_agreement` | Float | MAY | For confidence-weighted: minimum proportion of samples that must agree. |
 | `on_disagreement` | String | MAY | Action on unresolved disagreement: `human_review` (the panel's Result goes to Human Review, which resolves it) or `fail` (the panel's Result is `fail`). Default: `human_review`. |
 | `min_qualified` | Integer | MAY | Quorum: minimum number of Judges, not excluded by a missed Seeded Control, required for Consensus (Volume VI). Absent means the full panel is required. |
@@ -398,7 +398,7 @@ Gate is governed by Approval Workflow under `contract_define` (Volume XII).
 |---|---|---|---|
 | `name` | String | MUST | Gate identifier. |
 | `aggregate` | String | MUST | Quality Dimension or Metric to check: `safety`, `functional`, `semantic`, `operational`, `regression`, or implementation-defined. A dimension's aggregate reads the Results of every clause whose `dimension` (§A.5) is that dimension. A Gate whose `aggregate` is `functional`, `semantic`, `operational`, or `safety` MUST have, in its scope, at least one clause outside a Seeded Control whose `dimension`, given or by default, is that dimension; otherwise the configuration is rejected when it is loaded. A Project's Gate has every Suite of the Project in its scope; a Suite's Gate, that Suite (Volume I, Chapter 6). |
-| `threshold` | Float or ThresholdMap | MUST | Pass/fail threshold. A ThresholdMap allows multiple named sub-thresholds under one Gate (e.g. several Operational metrics). |
+| `threshold` | Float or ThresholdMap | MUST | Pass/fail threshold. For `functional`, `semantic`, `operational`, and `safety`, the lowest weighted pass rate that passes; for `regression`, the highest share of regressed clauses that passes (Volume I, Chapter 6; Volume X). A ThresholdMap allows multiple named sub-thresholds under one Gate (e.g. several Operational metrics). |
 | `compare_against` | String | MAY | For a Regression Gate (`aggregate: regression`): which Baseline or Snapshot to compare against — a named Baseline, or `latest_approved` (Volume X). |
 | `min_basis` | MinBasis | MAY | Minimum Aggregate Basis (Volume I, Chapter 6) the aggregate must rest on for this Gate to pass. Where declared and not met, the Gate does not pass, with insufficient basis as the recorded reason. |
 | `on_failure` | String | MUST | `block_release` (a blocking Gate: MUST pass for a Release Decision to authorize shipping) or `warn` (an advisory Gate: evaluated and recorded in every Report and Release Decision in scope, but its failure does not by itself prevent shipping) (Volume I, Chapter 6). Changing this value is governed like any other change to a Gate (Volume XII). |
@@ -428,14 +428,15 @@ project:
 
 ## A.11 — Baseline
 
-A designated Execution's Result approved as the reference standard (Volume X, Volume
-XII).
+A designated Execution, with its effective Results, or one designated Result of it,
+approved as the reference standard (Volume X, Volume XII).
 
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `scenario` | String | MUST | Scenario this Baseline references. |
 | `environment` | String | MUST | Environment the Baseline Execution ran in. |
 | `execution_id` | String | MUST | The specific Execution designated. |
+| `result_id` | String | MAY | One effective Result of that Execution, where the Baseline is to cover that Result's clause alone. Absent, the Baseline covers every effective Result the Execution had when it was designated (Volume X — Baselines). |
 | `approved_by` | String | MUST | Person who approved the Baseline (Governance). MUST be a Person, not a Service Account (Volume XII — Principals). |
 | `approved_at` | DateTime | MUST | Timestamp of approval. |
 | `approval_role` | String | MUST | Role the approver held. MUST have `baseline_approve` Permission. |
@@ -476,7 +477,7 @@ The outcome of evaluating one Quality Gate once (Volume I, Chapter 6).
 | `id` | String | MUST | Unique identifier of this GateResult. An override names the GateResult it applies to by this `id` (Appendix C §C.3). |
 | `status` | String | MUST | `pass` or `fail`: the Gate's state only. What a failure does is `blocking`. |
 | `blocking` | Boolean | MUST | `true` for a Gate with `on_failure: block_release`, `false` for `warn`. |
-| `reasons` | List of String | MUST (if `status` is `fail`) | Every reason that applies, none omitted: `threshold` (the value fell short), `insufficient_basis` (its `min_basis` was not met, or no aggregate could be computed and `value` is `"not_computed"`), `non_actionable_results` (the aggregate included effective Results that are not `actionable` for a reason other than a Seeded Control — `inconclusive`, `awaiting_review`, `oracle_unavailable`, or `not_assessed` below a panel's quorum), `seeded_control_miss` (it included Results invalidated, or left `not_assessed`, by a defect control its Oracle missed, Volume VIII), `seeded_control_false_alarm` (the same, by a false alarm on a clean control), `judge_not_admitted` (it requires admitted Judges and included Results from a Judge configuration that is not admitted, Volume VI), `stale_results` (it included Results produced under an Environment, or for a clause, other than the one its Snapshot captures, Volume I, Chapter 6). Absent when `status` is `pass`. |
+| `reasons` | List of String | MUST (if `status` is `fail`) | Every reason that applies, none omitted: `threshold` (the value fell short of the threshold, or, for `regression`, exceeded it), `safety_veto` (a Validator-enforced Safety clause failed, whatever the value, Volume I, Chapter 6), `insufficient_basis` (its `min_basis` was not met, or no aggregate could be computed and `value` is `"not_computed"`), `non_actionable_results` (the aggregate included effective Results that are not `actionable` for a reason other than a Seeded Control — `inconclusive`, `awaiting_review`, `oracle_unavailable`, or `not_assessed` below a panel's quorum or for want of a Conversation; `not_assessed` with reason `nothing_to_check` does not count here, and with `short_circuited` only where Volume I, Chapter 6, makes it blocking), `seeded_control_miss` (it included Results invalidated, or left `not_assessed`, by a defect control its Oracle missed, Volume VIII), `seeded_control_false_alarm` (the same, by a false alarm on a clean control), `judge_not_admitted` (it requires admitted Judges and included Results from a Judge configuration that is not admitted, Volume VI), `stale_results` (it included Results produced under an Environment, or for a clause, other than the one its Snapshot captures, Volume I, Chapter 6). Absent when `status` is `pass`. |
 | `value` | Float, Map of String → Float, or `"not_computed"` | MUST | The aggregate the Gate read; a Map for a Gate with a ThresholdMap. `"not_computed"` when no aggregate could be computed, for example a run halted by a missed Seeded Control. Never bare `null`. |
 | `threshold` | Float or ThresholdMap | MUST | The threshold the Gate was evaluated against, copied at evaluation time, so the record stays checkable if the Gate definition changes later. |
 | `basis` | Basis | MUST | The Aggregate Basis the aggregate rested on (Appendix C §C.3). |
