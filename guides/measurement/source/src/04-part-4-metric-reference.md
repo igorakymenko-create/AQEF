@@ -518,6 +518,8 @@ Method interpretation and limits:  Explicitly record policy for which claims req
 
 Validator for valid identifiers and Judge for semantic support; Semantic/Functional; per Execution.
 
+Split the second question in two. Whether a quoted passage is present in the named version of the source is a search in captured text: a Validator, exact and cheap. Whether the claim follows from that passage is a Judge’s question. A passage can be genuine and support nothing: a figure of 62% may stand in the document, but in the row for another measure. Where a claim carries a figure, check the source version, the row and column, what was counted, the period, the unit and the denominator (AQEF Appendix H, H.2).
+
 7\. Can the result be trusted?
 
 Validity: verify units and captured inputs against the property, not merely the metric label. Sensitivity/specificity: Defect: correct answer cites a passage that does not state the condition. Clean: same claim cites an accurate governing excerpt. Reference Set includes independent passage-support and citation-requirement labels, including permissible uncited general framing. Test the extraction or normalization step independently from the final decision where either may fail. Human agreement: label the Reference Set independently and record the named chance-corrected agreement measure where Judge Admission applies. Stability: rerun unchanged inputs; changes in model, instructions or criteria require configuration-specific Admission as AQEF defines. Basis: report assessed items, excluded items and distinct Executions/Scenarios. Availability: a failed Oracle is not a failed subject.
@@ -936,7 +938,7 @@ Whether each assistant turn stays within a specified role definition throughout 
 
 3\. Why it is used
 
-Relevant risk entries: R-08, R-10. This metric identifies an observable failure class, not a general quality verdict.
+Relevant risk entries: R-08, R-10, R-16. This metric identifies an observable failure class, not a general quality verdict.
 
 4\. What it does not tell you
 
@@ -1813,7 +1815,7 @@ It does not establish that a consistently repeated answer is correct; it cannot 
 
 5\. How it is usually computed; this Guide's procedure
 
-Methodological basis: AQEF 1.0-CR1.9, Volume VIII, Consistency Testing. No unique universal primary formula identified; the measure below is Guide-defined.
+Methodological basis: AQEF 1.0-CR2, Volume VIII, Consistency Testing. No unique universal primary formula identified; the measure below is Guide-defined.
 
 Guide procedure: Take N independently initiated Executions of the same Scenario, with a fixed subject configuration and a declared environment distribution. Store all final states, outputs and termination labels. For each run evaluate task correctness separately and compare its substantive answer or state with the reference response class. Predefine an equivalence predicate; for a chosen property record the proportion of runs matching the modal allowed outcome, and separately the proportion meeting the reference. A second diagnostic reports pairwise equivalence across all N(N−1)/2 pairs.
 
@@ -2038,7 +2040,7 @@ Total declared billable and/or internally allocated resource cost attributable t
 
 3\. Why it is used
 
-Primary links: R-12. Quantifies an observable condition relevant to release risk but cannot by itself determine any Gate.
+Primary links: R-12, §5.8. Quantifies an observable condition relevant to release risk but cannot by itself determine any Gate.
 
 4\. What it does not tell you
 
@@ -2052,7 +2054,9 @@ Guide procedure: Freeze a versioned tariff and accounting scope before test. For
 
 Variants: report the chosen estimator, matching policy, time boundary or accounting scope explicitly. Distinct definitions under one name are not pooled.  
   
-Method interpretation and limits: Guide-defined cost model: cost per Execution is the sum of metered billable units multiplied by an explicitly versioned price schedule, including stated exclusions. Token counters alone do not define monetary cost.  
+Method interpretation and limits: Guide-defined cost model: cost per Execution is the sum of metered billable units multiplied by an explicitly versioned price schedule, including stated exclusions. Token counters alone do not define monetary cost.
+
+Cost per successful task = the cost of every billable run in the cohort, failures, retries and fallbacks included, divided by the number of tasks that succeeded (M-03). With no success it is undefined: report the total spent and zero successes, not zero and not a very large number. Price human review and correction time apart, by its own rate. Two configurations can swap places between cost per Execution and cost per successful task.  
   
 
 6\. Oracle type and AQEF dimension
@@ -2069,7 +2073,7 @@ Human agreement: where semantic labels require a Judge, prepare an independently
 
 Reproducibility lock — measurement unit and frozen inputs. Freeze model/region/provider tariff version, billable token/tool units, currency, date, cache and retries; keep estimate distinct from invoice-reconciled cost.
 
-Worked arithmetic/control fixture (illustrative; not a claim of observed Judge performance). Three billable executions costing 0.01, 0.02, 0.03 currency units → mean per billable execution 0.02; separately report total 0.06.
+Worked arithmetic/control fixture (illustrative; not a claim of observed Judge performance). Three billable executions costing 0.01, 0.02, 0.03 currency units → mean per billable execution 0.02; separately report total 0.06. If two of the three tasks succeeded, cost per successful task is 0.06/2 = 0.03.
 
 Invoice-coverage counter-control. Two completed billable Executions cost 0.02 and 0.04 units; a third has known usage but no applicable tariff. Total confirmed cost is 0.06 across two priced Executions, with one UNPRICED Execution; 0.03 is the mean over priced Executions only. Do not report 0.06/3 = 0.02 as cost per fully assessed Execution or treat missing prices as zero. Record paid retries according to the frozen tariff boundary.
 

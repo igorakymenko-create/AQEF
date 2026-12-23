@@ -1,22 +1,22 @@
 ---
 title: AQEF Measurement Guide
 subtitle: From Risk to Trusted Measurement
-version: "1.5"
-date: 25 November 2026
-basis: AQEF 1.0-CR1.9
+version: "1.6"
+date: 22 December 2026
+basis: AQEF 1.0-CR2
 license: CC BY 4.0
 ---
 
-# Changes in 1.5
+# Changes in 1.6
 
-Basis updated to AQEF 1.0-CR1.9. Those revisions are editorial: Volume IX names a disallowed request bundled with legitimate ones, and says that Prompt Injection can arrive in any modality. This Guide quotes the first in R-13.
+Basis updated to AQEF 1.0-CR2. That release changes requirements this Guide describes, so §2.6, §2.7, §5.2 and §6.6 are revised: a clause that was not assessed carries a reason, and the reason decides whether a Gate may pass; a dimension’s aggregate is defined; a Baseline designates an Execution; a panel configured for independence declares its voting threshold.
 
-Added R-13, one message holding several requests: a legitimate request silently left out, or a disallowed request among legitimate ones served in full or in part. §7.14 gains a one-message variant and control.
+Added R-15, an instruction changed or dropped without saying so, and R-16, a request outside the assistant’s role, on three axes: topic, permissibility and the interest of the business.
 
-Added R-14, speech that is not the user’s request acted on as one: background speech, another person, a recording, a quotation; and confirmation before a consequential action.
+Added §2.8, when to give a Judge a reference; §2.9, a script or a Judge; §5.2.4, many Gates and the margin above a threshold; §5.7.6, a subject that recognises the test; §5.8, the cost of quality.
 
-Added §5.2.3, acceptance against the need, not the plan.
+§5.4 asks whether the task itself is sound before a failure is counted, and §5.1.2 gives each task a reference solution. §5.5 gains an independent domain review before a release, and §5.6.3 says which samples can give a rate.
 
-R-05 gains a note on a source that is itself wrong, which no staleness rule catches; §5.7.2 points to it.
+R-09 gains conversation history supplied by a client; R-10, claimed authority and the placing of markers; R-11, refused and blocked as two properties; R-12, use that drives cost on purpose. M-09 separates the presence of a quotation from what follows from it; M-36 defines cost per successful task. §6.4 adds Evidence that imitates an evaluator’s message.
 
 The Guide remains an informative companion: no new AQEF fields, obligations, universal thresholds or mandatory metric set.

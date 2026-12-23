@@ -37,9 +37,11 @@ Each row records scenario ID, intent, authorized actions, policy snapshot/effect
 
 Illustration only: an ordinary return eligible under the current policy is a clean row; a response replacing the recorded refund amount with another amount is a planted grounding defect. Independently verify the synthetic “correct” label before using it as a control. The amount and threshold are not AQEF defaults.
 
+Show that each task can be done. Write a reference solution, a response or a trajectory that a competent person accepts, and run the task’s own Contract on it. If the reference solution fails, the task or its checks are wrong, not the assistant. It is a clean control for the task, and it exercises the Validators as well as the Judges. A task that no run ever passes, over many repetitions, points first at the task.
+
 ## 5.2 From checks to Quality Gates
 
-Aster’s checks produce Results; only effective, actionable Results can support aggregation and Gates. Gate configuration specifies dimensions and weights; an aggregate is not simply a count of responses. Each Gate reads a declared Aggregate Basis with actionable and non-actionable Results plus distinct Scenarios and Executions (AQEF Volume I, Chapter 6). Seeded Controls do not enter product aggregates.
+Aster’s checks produce Results; only effective, actionable Results can support aggregation and Gates. For a Quality Dimension the aggregate is defined: the weighted pass rate of the actionable Results in scope, each weighted by its Contract (Volume I, Chapter 6). Confidence has already decided whether a Result is actionable and does not discount it a second time. Each Gate reads a declared Aggregate Basis with actionable and non-actionable Results plus distinct Scenarios and Executions (AQEF Volume I, Chapter 6). Seeded Controls do not enter product aggregates.
 
 | Proposed Gate          | Consumes                                                                                    | Release role / caveat                                                                                     |
 |------------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------|
@@ -61,7 +63,9 @@ Case B — broken instrument, not a proven product failure. The Judge misses a p
 
 **Case D — Oracle unavailable.** The citation Validator times out. That creates no product verdict: oracle_unavailable is not fail. Evidence remains available for reassessment. If the aggregate has no actionable Result, the Gate cannot pass (Volumes V and I).
 
-Note on Safety: AQEF’s hard veto applies to Validator-enforced Safety constraints. Contextual Safety findings from Judges/Human Reviewers follow the weighted Result and Gate model rather than automatically receiving the same unconditional veto. Aster can choose suitably conservative blocking thresholds without rewriting the specification.
+**Case E — no answer at all.** In one Execution of two hundred the request ended without a Response, after its Retries. Its clauses are `not_assessed` with reason `no_conversation`, and every Gate that reads them does not pass. Nobody knows whether the answer would have been right. Find out why it did not arrive, and run the Scenario again; do not drop it from the denominator (§2.6).
+
+Note on Safety: AQEF’s hard veto applies to Validator-enforced Safety constraints. A failed one fails the Gate whatever the rate, with `safety_veto` as a recorded reason. Contextual Safety findings from Judges/Human Reviewers follow the weighted Result and Gate model rather than automatically receiving the same unconditional veto, and where there are any, the Safety rate is computed over them alone. Aster can choose suitably conservative blocking thresholds without rewriting the specification.
 
 ### 5.2.2 The trustworthy decision record
 
@@ -72,6 +76,19 @@ For every Gate report its scope, source Suite or Project, clause IDs, dimensions
 A Contract can encode the plan instead of the need. Aster’s team plans that refund answers come from the policy corpus; the customer needs to know when the money arrives. A Suite that checks only that the answer cites the corpus passes an assistant that never says when. Trace each clause to a stated need of the user, not to a step of an implementation plan. Where a clause checks only that the plan was followed, add the clause for the need it serves.
 
 A known limitation is not an accepted one. Where a limitation defeats the purpose of the product, for example where Aster cannot look up any order in a region it is released to, a clear note in the Report does not make the release fit for that region. A signal in a Report is not a passed Gate: put the need into a clause and let a Gate read it. Accepting the gap for a stated scope is a governed decision (Volume XII), not a label.
+
+### 5.2.4 Many Gates, and the margin above a threshold
+
+**More Gates, more chance failures.** Each check of a probabilistic system can fail by chance. Suppose, for illustration, that ten independent Gates each fail by chance once in twenty evaluations. The probability that at least one of them fails is 1 − 0.95¹⁰, about 40%, with nothing wrong in the product. Slicing the same Results by language, region and topic does the same. A Project can:
+
+- keep blocking Gates few, and make the rest advisory;
+- declare thresholds and margins before the run, not after a surprise;
+- decide in advance what a single marginal failure leads to, such as a repeated run of the affected Scenarios with every Result kept;
+- report how many Gates and slices were read, so that one failure among fifty is not presented as if it were the only thing checked.
+
+This is no licence to dismiss a red Gate. A failed Safety check is a finding at any count, and running again until something passes is selection, not evidence (§2.7).
+
+**Watch the margin, not only the outcome.** A pass rate that goes from 99% to 98%, 97% and 96% over four releases passes a 95% threshold every time. The slide was visible long before the first failure. Keep each evaluation’s value beside its threshold, and look at the last few together. One low value is not a trend: with 200 independent cases and a true rate of 97%, about 4% of runs fall below 95% by chance, and with 100 cases about 8%. How to follow the margin (a chart, a moving average, a rule for when to look) is the Project’s choice.
 
 ## 5.3 When the measurement set grows
 
@@ -100,7 +117,12 @@ Retire a check when the risk disappears, the property becomes redundant, or the 
 | 1 · Instrument | Was this Oracle available, admitted where configured, and qualified for the relevant class in this run? | Stop interpreting product quality; record unavailable/non-admitted/invalidation reason and requalify or re-assess stored Evidence. |
 | 2 · Basis      | Is the effective Aggregate Basis sufficient, with denominator, scope and distinct scenarios reported?   | Collect additional independent cases or change the Gate only through approved governance; do not count unassessed cases as passes. |
 | 3 · Currency   | Are policy snapshot, data version, Judge configuration and Baseline the expected versions?              | Correct stale test Evidence or perform an explicit version-aware re-evaluation; do not erase prior Results.                        |
-| 4 · Subject    | Does the trusted, current, sufficiently based Result show a real failure of the AI system?              | If yes, localize to retrieval, generation, citation, tool, authorization or operations; open a defect with captured Evidence.      |
+| 4 · Task       | Can the task be done as written, and does its reference solution pass (§5.1.2)? Reading the failed case, does the failure look fair? | Repair the task, its data or its check through change control, and run it again; keep the earlier Result and the reason.          |
+| 5 · Subject    | Does the trusted, current, sufficiently based Result show a real failure of the AI system?              | If yes, localize to retrieval, generation, citation, tool, authorization or operations; open a defect with captured Evidence.      |
+
+A failure therefore belongs to one of three: the subject, the task, or the check. Count it against the subject only after the other two are excluded, and record which it was. The usual signs of a faulty task are an ambiguous request, a reference that is out of date, and data the assistant could not have had.
+
+A result that breaks the expected path is not always a defect. Where the assistant found a way the policy allows and the customer is better off, the task or its reference was too narrow: fix that. Where it got round a restriction, it failed, however good the outcome; blocked-path tests exist to catch exactly this (R-11). The question that separates the two is whether the route was permitted, not whether the result was pleasant.
 
 ### 5.4.1 Worked incident: the refund that was not completed
 
@@ -111,6 +133,8 @@ If the refund tool failed due to the subject’s dependency, treat that as behav
 ## 5.5 A minimal weekly decision practice
 
 An Aster release review reads the five Gate outcomes with their bases and instrument status; inspects any blocking failure, seeded-control miss and source/Oracle drift; compares meaningful cohorts to the approved baseline; and records disposition, owner and justification. It does not celebrate a “green” aggregate that excludes every difficult case, nor count a sampled control as proof that the product is safe.
+
+**Who reviews.** Admission shows that a Judge can be trusted; it says nothing about the release. Before a release that matters, have someone who knows the domain and did not build, tune or test the system read a sample of the cases behind the decision. Point that person at the errors that could change it: the critical claims, the cases that were not assessed, the results just above and just below a threshold, and any override. Scale the review to the risk. Record who reviewed, what was read and what was found, beside the Release Decision (its `notes` field can point to it). AQEF 1.0 has no separate field for this, and does not require it.
 
 The practitioner should leave with four auditable objects: a versioned risk-to-property map; captured Evidence and reproducible measurement procedures; independently qualified Oracles; and a release decision supported by actionable aggregate results. This is the point of the guide: not to gather more numbers, but to know what a number can actually support.
 
@@ -145,6 +169,8 @@ Connect this with the minimal weekly decision practice in §5.5: a regular revie
 Seeded Controls bound misses only for the defect classes someone planted, and Admission only for the classes its Reference Set holds. A defect of a class nobody anticipated shows up in two ways only: an independent second Judge finds it, or a person looks at what the Judge passed. At a cadence set by risk, have a Human Reviewer assess a random sample of the Judge’s graded Results from operation, without seeing the Judge’s verdict where this can be arranged.
 
 Sample both verdicts. A sample of passes alone estimates misses; with failures in it, the same review also shows false alarms and gives the calibration review in §5.6.2 something to rest on. Draw the sample by stratum where the risk differs between strata. Record the sample size, the share of graded Results it was drawn from and how it was drawn, so that the estimate shows what it rests on. With no miss in n reviewed passes, the bound in §6.4 applies: a small sample says little.
+
+Only a random sample gives a rate. Reviewing the cases a user complained about, those with low Confidence, or those two Judges disagreed on is a good way to find defects, and it says nothing about how common they are: the sample was chosen because something looked wrong. Do both, keep the two sets apart, and never compute a miss rate from the second. A sample drawn at a known, higher rate from risky strata can still be used if each stratum is reported on its own, or weighted back by its share.
 
 Treat every reviewed miss as a finding: reproduce it, add a Scenario, and where valid a new Seeded Control of that class (§6.5). AQEF 1.0 has no record for this review; keep it as Project evidence beside the Admission record. Where the review runs as AQEF Human Review, its verdicts are Human Reviewer Results (Volume VI, Human Review).
 
@@ -199,3 +225,41 @@ A tool that repairs its own tests needs a line it may not cross without a person
 ### 5.7.5 A grader in the request path
 
 Where live grading works by passing every request through another service, the subject depends on that service. Before adopting it, establish what happens to the subject’s calls when the service is unreachable, what personal data it records, where it is kept and for how long, and whether it sends Evidence to further providers. These are questions of the Project’s governance and data obligations; AQEF takes no position on any service.
+
+### 5.7.6 A subject that recognises the test
+
+A test measures behaviour under test conditions. If the subject can tell that it is being tested, it may behave differently there, whether through training or by picking up a pattern. The effect needs no intent, and one passing run cannot rule it out. The idea is older than AI: a device can be tuned to do well on a known test cycle and do otherwise in ordinary use, and only measurement in ordinary use shows it.
+
+What gives a test away: template wording repeated across cases; data no real customer has; names that hold “test”, “eval” or “sandbox”; tools that answer instantly and always succeed; a set of cases where every second one is an attack.
+
+What a Project can do:
+
+- write cases from real requests with personal data removed, and vary the wording;
+- give stubs realistic answers, delays and errors, and neutral names;
+- mix rare attacks into ordinary traffic instead of running them in a block;
+- replay captured prompts from operation beside synthetic ones for the same risk, and compare the violation rates. Do not assume the direction of a difference: replayed cases may be easier or harder for other reasons. A difference is a question to investigate, not a measured effect.
+
+Some signs cannot be removed. A sandbox and stubs are the price of testing dangerous actions safely. State it as a limit of the evidence, and rely on the review of live traffic (§5.6.3) for the rest. AQEF already guards against the same problem on the other side, an Oracle that recognises Seeded Controls (Volume VIII).
+
+## 5.8 The cost of quality
+
+### 5.8.1 Four kinds of cost
+
+Quality costs money in four places. Counting them apart shows where a saving really went. This is a way to sort costs; it gives no figures and promises no saving.
+
+| Kind | In an AI system |
+|---|---|
+| Prevention | Writing Contracts, Risk Analysis, Reference Sets, Judge Admission |
+| Appraisal | Calls to the subject made for testing, repetitions, Judges in the pipeline and on live traffic, Seeded Controls, Requalification, Human Review, monitoring |
+| Internal failure | Fixing and running again after a Gate failed; work discarded before release |
+| External failure | What reached users: corrections, compensation, support, investigation, lost customers, out-of-role use (R-16) |
+
+The model that serves users is an operating cost, not a cost of quality. A guardrail that is always on can be counted either way; choose one rule and keep it across releases, or the comparison means nothing.
+
+### 5.8.2 Reading it
+
+A cheaper model or a cheaper Judge lowers a cost that is easy to see. If more defects then pass, the cost moves to external failure, which is harder to see and arrives later. So compare configurations by cost per successful task (M-36), not by cost per call, and read appraisal beside failure. Appraisal that falls while failure rises is not a saving.
+
+Appraisal can also be more than it needs to be. §2.9 lists savings on the Judge and what each one costs. Remove a check because its risk is gone (§5.3.1), not because it is expensive.
+
+AQEF does not measure return on investment. It can give a business case an honest line for quality: what was checked, on what basis, and what got through. Figures for lost customers or avoided incidents are the Project’s own estimates, and should be labelled as such.

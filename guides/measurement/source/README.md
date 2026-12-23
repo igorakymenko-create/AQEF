@@ -2,8 +2,8 @@
 
 The Markdown source of the AQEF Measurement Guide, and the script that builds its PDF.
 
-This source holds the text of **Measurement Guide 1.4** (21 November 2026), published as
-`guides/measurement/AQEF_Measurement_Guide_1.4.pdf`. Edit these files for the next version;
+This source holds the text of **Measurement Guide 1.6** (22 December 2026), published as
+`guides/measurement/AQEF_Measurement_Guide_1.6.pdf`. Edit these files for the next version;
 do not edit the PDF.
 
 ## Files
@@ -28,12 +28,13 @@ Requirements:
   Liberation Mono (code), installed so that `fc-list` shows them.
 
 ```
-python3 build/build.py AQEF_Measurement_Guide_1.4.pdf
+python3 build/build.py AQEF_Measurement_Guide_1.6.pdf
 ```
 
 The script adds page footers, the Contents page and the PDF outline. It runs wkhtmltopdf up to
 four times: a long table is cut into blocks kept whole, and a block that opens a page gets its
-header repeated.
+header repeated. It then runs again to move headings left at the foot of a page and tables
+that open a page, one fault per part at a time; a build takes about two minutes.
 
 ## Check before publishing
 
